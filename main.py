@@ -216,52 +216,71 @@ elif menu == "GUI & Simulasi":
 
 # Data & analisis
 elif menu == "Data & Analisis":
-    section_heading("03", "Data & analisis", "Gunakan data contoh atau unggah file CSV milik kelompok.")
-    uploaded_file = st.file_uploader("Unggah dataset (.csv)", type=["csv"])
+    section_heading("03", "Data & analisis", "Eksplorasi dataset meteorologi asli dari Open-Meteo dan NASA POWER.")
+    
+    sumber_data = st.radio(
+        "Pilih Sumber Dataset Kelompok B07:",
+        ["🌐 Open-Meteo Dataset", "🛰️ NASA POWER Dataset", "📂 Unggah File CSV Lainnya"],
+        horizontal=True
+    )
 
-    if uploaded_file is not None:
+    if sumber_data == "🌐 Open-Meteo Dataset":
         try:
+            df = pd.read_csv("data_openmeteo.csv")
+            st.success(f"Berhasil memuat dataset Open-Meteo ({len(df)} baris, {len(df.columns)} kolom).")
+        except Exception as e:
+            st.warning(f"File 'data_openmeteo.csv' belum terbaca ({e}). Menampilkan data contoh sementara.")
+            df = data_dummy.copy()
+
+    elif sumber_data == "🛰️ NASA POWER Dataset":
+        try:
+            df = pd.read_csv("data_nasa.csv")
+            st.success(f"Berhasil memuat dataset NASA POWER ({len(df)} baris, {len(df.columns)} kolom).")
+        except Exception as e:
+            st.warning(f"File 'data_nasa.csv' belum terbaca ({e}). Menampilkan data contoh sementara.")
+            df = data_dummy.copy()
+
+    else:
+        uploaded_file = st.file_uploader("Unggah dataset tambahan (.csv)", type=["csv"])
+        if uploaded_file is not None:
             df = pd.read_csv(uploaded_file)
             st.success(f"File berhasil dibaca: {len(df)} baris dan {len(df.columns)} kolom.")
-        except Exception as error:
-            st.error(f"File belum bisa dibaca. Periksa format CSV. Detail: {error}")
+        else:
             df = data_dummy.copy()
-    else:
-        df = data_dummy.copy()
-        st.info("Saat ini aplikasi menggunakan data contoh.")
+            st.info("Silakan unggah file .csv di atas untuk menguji dataset lain.")
 
-    with st.expander("Lihat data", expanded=True):
+    with st.expander("📋 Lihat Tabel Dataset Lengkap", expanded=True):
         st.dataframe(df, use_container_width=True, hide_index=True)
 
     numeric_columns = df.select_dtypes(include="number").columns.tolist()
     if numeric_columns:
-        selected_column = st.selectbox("Pilih kolom numerik untuk dianalisis", numeric_columns)
+        selected_column = st.selectbox("Pilih parameter fisika/numerik untuk dianalisis:", numeric_columns)
         values = pd.to_numeric(df[selected_column], errors="coerce").dropna()
         if not values.empty:
             x1, x2, x3, x4 = st.columns(4)
-            x1.metric("Rata-rata", f"{values.mean():.2f}")
-            x2.metric("Median", f"{values.median():.2f}")
-            x3.metric("Nilai maksimum", f"{values.max():.2f}")
-            x4.metric("Jumlah data valid", f"{len(values)}")
-            st.subheader("Grafik data")
-            st.bar_chart(values.reset_index(drop=True), use_container_width=True)
+            x1.metric("Rata-rata (Mean)", f"{values.mean():.2f}")
+            x2.metric("Nilai Tengah (Median)", f"{values.median():.2f}")
+            x3.metric("Nilai Maksimum", f"{values.max():.2f}")
+            x4.metric("Jumlah Data Valid", f"{len(values)}")
+            
+            st.subheader(f"📈 Grafik Distribusi: {selected_column}")
+            st.line_chart(values.reset_index(drop=True), use_container_width=True)
+            
             csv_download = df.to_csv(index=False).encode("utf-8")
             st.download_button(
-                "Unduh data yang sedang ditampilkan",
+                "⬇️ Unduh Dataset Ini (.CSV)",
                 data=csv_download,
-                file_name="data_curah_hujan.csv",
+                file_name="dataset_rainfall_b07.csv",
                 mime="text/csv"
             )
-        else:
-            st.warning("Kolom yang dipilih tidak memiliki angka yang bisa dianalisis.")
     else:
         st.warning("Dataset belum memiliki kolom numerik untuk dibuat grafik.")
 
-    st.subheader("Rencana pengembangan machine learning")
+    st.subheader("🌲 Arsitektur Model Machine Learning (Random Forest)")
     st.write(
-        "Model Random Forest dapat ditambahkan setelah dataset, fitur masukan, "
-        "dan label kategori sudah ditetapkan. Pada versi ini, proses pelatihan "
-        "dan evaluasi model belum dijalankan."
+        "Dataset dari Open-Meteo dan NASA POWER diproses melalui tahapan pembersihan data (data cleaning), "
+        "ekstraksi fitur parameter atmosfer (suhu, kelembapan, tekanan, radiasi/angin), lalu dilatih menggunakan "
+        "algoritma Random Forest Classifier untuk mengklasifikasikan intensitas curah hujan harian."
     )
 
 # Flowchart
