@@ -283,8 +283,37 @@ elif menu == "Data & Analisis":
         "algoritma Random Forest Classifier untuk mengklasifikasikan intensitas curah hujan harian."
     )
 
-tdjfjhggkvyrrdjthr
+# Flowchart
+elif menu == "Flowchart & Sistem":
+    import base64
+    section_heading("04", "Flowchart & sistem", "Diagram alir algoritma Machine Learning dan sistem aplikasi GUI Kelompok B07.")
+    
+    # Otomatis membaca JPG, PNG, maupun PDF
+    def tampilkan_flowchart(nama_dasar, judul, label_unduh):
+        for ext in ["jpg", "jpeg", "png"]:
+            try:
+                st.image(f"{nama_dasar}.{ext}", caption=judul, use_container_width=True)
+                return
+            except Exception:
+                pass
+        try:
+            with open(f"{nama_dasar}.pdf", "rb") as f:
+                pdf_bytes = f.read()
+            st.download_button(f"⬇️ Unduh {label_unduh} (.PDF)", data=pdf_bytes, file_name=f"{nama_dasar}.pdf", mime="application/pdf")
+            base64_pdf = base64.b64encode(pdf_bytes).decode("utf-8")
+            st.markdown(f'<iframe src="data:application/pdf;base64,{base64_pdf}" width="100%" height="650" type="application/pdf"></iframe>', unsafe_allow_html=True)
+        except Exception:
+            st.info(f"⏳ Menunggu file `{nama_dasar}.jpg` / `.png` / `.pdf` diunggah ke GitHub.")
 
+    tab_ml, tab_gui = st.tabs(["🌲 1. Flowchart Model Machine Learning", "🖥️ 2. Flowchart Tampilan Aplikasi (GUI)"])
+    
+    with tab_ml:
+        st.subheader("Diagram Alir Pemrosesan Data & Model Random Forest")
+        tampilkan_flowchart("flowchart_ml", "Flowchart Model Machine Learning — Kelompok B07", "Flowchart ML")
+            
+    with tab_gui:
+        st.subheader("Diagram Alir Antarmuka Pengguna & Sistem Aplikasi (GUI)")
+        tampilkan_flowchart("flowchart_gui", "Flowchart Aplikasi GUI — Kelompok B07", "Flowchart GUI")
 
 # Laporan
 elif menu == "Laporan & Dokumentasi":
