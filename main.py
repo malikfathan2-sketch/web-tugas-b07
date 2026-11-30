@@ -283,27 +283,8 @@ elif menu == "Data & Analisis":
         "algoritma Random Forest Classifier untuk mengklasifikasikan intensitas curah hujan harian."
     )
 
-# Flowchart
-elif menu == "Flowchart & Sistem":
-    section_heading("04", "Flowchart & sistem", "Dokumentasikan alur program dan hubungan antarbagian aplikasi.")
-    st.subheader("Alur sistem")
-    st.graphviz_chart("""
-    digraph {
-        rankdir=LR;
-        node [shape=box, style="rounded,filled", fillcolor="#e5f3f7", color="#176b87"];
-        A [label="Mulai"];
-        B [label="Input dataset CSV"];
-        C [label="Periksa data"];
-        D [label="Hitung statistik"];
-        E [label="Klasifikasi hujan"];
-        F [label="Tampilkan hasil"];
-        G [label="Selesai"];
-        A -> B -> C -> D -> E -> F -> G;
-    }
-    """)
-    st.subheader("Berkas pendukung")
-    st.caption("Gambar flowchart atau arsitektur final dapat ditambahkan ke bagian ini.")
-    st.file_uploader("Unggah gambar flowchart (PNG/JPG)", type=["png", "jpg", "jpeg"], key="flowchart_upload")
+tdjfjhggkvyrrdjthr
+
 
 # Laporan
 elif menu == "Laporan & Dokumentasi":
