@@ -224,9 +224,23 @@ elif menu == "Data & Analisis":
         horizontal=True
     )
 
+    # Fungsi pintar melewati baris metadata atas khas Open-Meteo & NASA POWER
+    def baca_csv_pintar(nama_file):
+        with open(nama_file, "r", encoding="utf-8", errors="ignore") as f:
+            baris_awal = [f.readline() for _ in range(30)]
+        skip = 0
+        for idx, baris in enumerate(baris_awal):
+            if "-END HEADER-" in baris:
+                skip = idx + 1
+                break
+            if baris.lower().startswith(("time,", "date,", "tanggal,", "year,")):
+                skip = idx
+                break
+        return pd.read_csv(nama_file, skiprows=skip)
+
     if sumber_data == "🌐 Open-Meteo Dataset":
         try:
-            df = pd.read_csv("data_openmeteo.csv")
+            df = baca_csv_pintar("data_openmeteo.csv")
             st.success(f"Berhasil memuat dataset Open-Meteo ({len(df)} baris, {len(df.columns)} kolom).")
         except Exception as e:
             st.warning(f"File 'data_openmeteo.csv' belum terbaca ({e}). Menampilkan data contoh sementara.")
@@ -234,7 +248,7 @@ elif menu == "Data & Analisis":
 
     elif sumber_data == "🛰️ NASA POWER Dataset":
         try:
-            df = pd.read_csv("data_nasa.csv")
+            df = baca_csv_pintar("data_nasa.csv")
             st.success(f"Berhasil memuat dataset NASA POWER ({len(df)} baris, {len(df.columns)} kolom).")
         except Exception as e:
             st.warning(f"File 'data_nasa.csv' belum terbaca ({e}). Menampilkan data contoh sementara.")
