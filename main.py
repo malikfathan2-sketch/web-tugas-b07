@@ -170,22 +170,54 @@ elif menu == "Algoritma & Source Code":
 # GUI & simulasi
 elif menu == "GUI & Simulasi":
     section_heading("02", "GUI & simulasi", "Ubah parameter untuk melihat bagaimana hasil klasifikasi berubah.")
-    st.subheader("🌦️ Dashboard Simulasi Kondisi Atmosfer (Live Prototype)")
-    st.caption("Prototipe interaktif dari logika klasifikasi curah hujan BMKG & perhitungan parameter fisis atmosfer Kelompok B07.")
+    st.subheader("🌦️ Dashboard Kondisi Atmosfer & Klasifikasi Presipitasi")
+    st.caption("Menampilkan statistik fisis langsung dari dataset observasi Open-Meteo kelompok, dilengkapi mode simulasi interaktif.")
 
-    # Slider kontrol interaktif
-    with st.expander("🎛️ Atur Parameter Input Simulasi", expanded=True):
-        c1, c2, c3, c4 = st.columns(4)
-        with c1:
-            suhu_c = st.slider("🌡️ Suhu Udara (°C)", 15.0, 38.0, 22.0, 0.5)
-        with c2:
-            kelembapan = st.slider("💧 Kelembapan (%)", 30, 100, 96, 1)
-        with c3:
-            hujan_mm = st.slider("🌧️ Curah Hujan (mm)", 0.0, 150.0, 18.5, 0.5)
-        with c4:
-            tekanan = st.slider("🧭 Tekanan (hPa)", 990, 1030, 1014, 1)
+    # Pilih mode sumber angka: Data Asli Dataset atau Simulasi Manual
+    mode_simulasi = st.radio(
+        "Sumber Parameter:",
+        ["📊 Data Asli Dataset (Open-Meteo)", "🎛️ Mode Simulasi Manual (Slider)"],
+        horizontal=True
+    )
 
-    # Perhitungan Fisika & Klasifikasi BMKG
+    if mode_simulasi == "📊 Data Asli Dataset (Open-Meteo)":
+        try:
+            # Membaca baris data asli Open-Meteo (lewati metadata atas)
+            with open("data_openmeteo.csv", "r", encoding="utf-8", errors="ignore") as f:
+                baris_awal = [f.readline() for _ in range(15)]
+            skip = next((i for i, b in enumerate(baris_awal) if b.lower().startswith(("time,", "date,"))), 0)
+            df_om = pd.read_csv("data_openmeteo.csv", skiprows=skip)
+
+            # Hitung rata-rata parameter dari seluruh dataset asli
+            kol_suhu = [c for c in df_om.columns if "temp" in c.lower()][0]
+            kol_lembap = [c for c in df_om.columns if "humid" in c.lower()][0]
+            kol_hujan = [c for c in df_om.columns if "precip" in c.lower() or "rain" in c.lower()][0]
+            kol_tekanan = [c for c in df_om.columns if "press" in c.lower()]
+
+            suhu_c = round(float(pd.to_numeric(df_om[kol_suhu], errors="coerce").mean()), 1)
+            kelembapan = round(float(pd.to_numeric(df_om[kol_lembap], errors="coerce").mean()), 1)
+            # Ambil rata-rata curah hujan pada hari-hari hujan (> 0 mm) agar representatif
+            hujan_positif = pd.to_numeric(df_om[kol_hujan], errors="coerce")
+            hujan_mm = round(float(hujan_positif[hujan_positif > 0].mean()), 1)
+            tekanan = round(float(pd.to_numeric(df_om[kol_tekanan[0]], errors="coerce").mean()), 1) if kol_tekanan else 1012.5
+            label_sumber = f"Rata-rata historis dari {len(df_om)} hari observasi Open-Meteo"
+        except Exception:
+            suhu_c, kelembapan, hujan_mm, tekanan = 23.8, 84.0, 14.2, 1012.5
+            label_sumber = "Data referensi contoh (menunggu pembacaan kolom Open-Meteo)"
+    else:
+        with st.expander("🎛️ Geser Parameter Input Simulasi", expanded=True):
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                suhu_c = st.slider("🌡️ Suhu Udara (°C)", 15.0, 38.0, 22.0, 0.5)
+            with c2:
+                kelembapan = st.slider("💧 Kelembapan (%)", 30.0, 100.0, 96.0, 1.0)
+            with c3:
+                hujan_mm = st.slider("🌧️ Curah Hujan (mm)", 0.0, 150.0, 18.5, 0.5)
+            with c4:
+                tekanan = st.slider("🧭 Tekanan (hPa)", 990.0, 1030.0, 1014.0, 0.5)
+        label_sumber = "Nilai input simulasi interaktif (What-If Analysis)"
+
+    # Perhitungan Fisika Meteorologi & Klasifikasi BMKG
     titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
     kategori = classify_rainfall(hujan_mm)
     persen_bar = min(int((hujan_mm / 120.0) * 100), 100)
@@ -193,37 +225,40 @@ elif menu == "GUI & Simulasi":
     if hujan_mm <= 0:
         ket_status = "Atmosfer stabil, tidak terdeteksi presipitasi."
     elif hujan_mm <= 20:
-        ket_status = "Presipitasi ringan (0.5 – 20 mm/hari). Aktivitas luar ruangan relatif aman."
+        ket_status = "Presipitasi ringan (0.5 – 20 mm/hari). Kondisi relatif kondusif."
     elif hujan_mm <= 50:
-        ket_status = "Presipitasi sedang (20 – 50 mm/hari). Waspada jalan licin dan genangan ringan."
+        ket_status = "Presipitasi sedang (20 – 50 mm/hari). Waspada genangan lokal."
     elif hujan_mm <= 100:
-        ket_status = "Presipitasi lebat (50 – 100 mm/hari). Potensi luapan drainase dan banjir lokal."
+        ket_status = "Presipitasi lebat (50 – 100 mm/hari). Potensi luapan drainase & banjir."
     else:
         ket_status = "Presipitasi ekstrem (> 100 mm/hari). Siaga tinggi bencana hidrometeorologi."
 
-    # Tampilan Kartu Bento Grid ala Aplikasi Cuaca Modern
+    # Render Tampilan Kartu Weather Bento Grid
     st.markdown(f"""
     <div style="background: #131c31; border: 1px solid #23304d; border-radius: 16px; padding: 20px; margin-bottom: 14px;">
-        <div style="color: #94a3b8; font-size: 13px; font-weight: 600;">Status Intensitas Presipitasi (Standar BMKG)</div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-            <span style="color: #f8fafc; font-size: 24px; font-weight: 800;">{kategori}</span>
-            <span style="color: #38bdf8; font-size: 26px; font-weight: 800;">{hujan_mm:.1f} <span style="font-size:14px;">mm</span></span>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #94a3b8; font-size: 13px; font-weight: 600;">Status Intensitas Presipitasi (Standar BMKG)</span>
+            <span style="background: rgba(56, 189, 248, 0.15); color: #7dd3fc; padding: 3px 10px; border-radius: 12px; font-size: 11.5px;">{label_sumber}</span>
         </div>
-        <p style="color: #cbd5e1; font-size: 13.5px; margin: 6px 0 12px 0;">{ket_status}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+            <span style="color: #f8fafc; font-size: 25px; font-weight: 800;">{kategori}</span>
+            <span style="color: #38bdf8; font-size: 27px; font-weight: 800;">{hujan_mm:.1f} <span style="font-size:14px;">mm/hari</span></span>
+        </div>
+        <p style="color: #cbd5e1; font-size: 13.5px; margin: 6px 0 14px 0;">{ket_status}</p>
         <div style="background: linear-gradient(90deg, #38bdf8 0%, #4ade80 35%, #facc15 65%, #ef4444 100%); height: 8px; border-radius: 10px; position: relative;">
             <div style="width: 14px; height: 14px; background: white; border: 3px solid #0f172a; border-radius: 50%; position: absolute; top: -3px; left: calc({persen_bar}% - 7px);"></div>
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px;">
         <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
             <div style="color: #94a3b8; font-size: 13px;">🌡️ Suhu Udara</div>
             <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{suhu_c:.1f}°</div>
-            <div style="color: #64748b; font-size: 12px;">Kondisi termal</div>
+            <div style="color: #64748b; font-size: 12px;">Rata-rata termal</div>
         </div>
         <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
             <div style="color: #94a3b8; font-size: 13px;">💧 Kelembapan</div>
-            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{kelembapan}<span style="font-size:15px;"> %</span></div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{kelembapan:.0f}<span style="font-size:15px;"> %</span></div>
             <div style="color: #64748b; font-size: 12px;">Kelembapan relatif</div>
         </div>
         <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
@@ -233,13 +268,11 @@ elif menu == "GUI & Simulasi":
         </div>
         <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
             <div style="color: #94a3b8; font-size: 13px;">🧭 Tekanan Udara</div>
-            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{tekanan} <span style="font-size:14px;">hPa</span></div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{tekanan:.0f} <span style="font-size:14px;">hPa</span></div>
             <div style="color: #64748b; font-size: 12px;">Tekanan permukaan</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-    st.subheader("Dokumentasi tampilan")
     
     # Fungsi bantu agar otomatis mendeteksi JPG maupun PNG
     def tampilkan_gambar_gui(nama_dasar, caption_gambar, pesan_tunggu):
