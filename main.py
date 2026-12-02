@@ -206,13 +206,41 @@ elif menu == "GUI & Simulasi":
         )
 
     st.subheader("Dokumentasi tampilan")
+    
+    # Fungsi bantu agar otomatis mendeteksi JPG maupun PNG
+    def tampilkan_gambar_gui(nama_dasar, caption_gambar, pesan_tunggu):
+        for ext in ["png", "jpg", "jpeg"]:
+            try:
+                st.image(f"{nama_dasar}.{ext}", caption=caption_gambar, use_container_width=True)
+                return
+            except Exception:
+                pass
+        st.info(pesan_tunggu)
+
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("**Desain antarmuka**")
-        st.caption("Tempatkan gambar mockup aplikasi setelah desain selesai.")
+        st.markdown("**🎨 Desain Antarmuka (Mockup)**")
+        tampilkan_gambar_gui(
+            "mockup_gui",
+            "Rancangan Mockup Antarmuka Aplikasi GUI — Kelompok B07",
+            "⏳ Menunggu file `mockup_gui.png` atau `.jpg` diunggah ke GitHub."
+        )
     with col2:
-        st.markdown("**Hasil aplikasi**")
-        st.caption("Tempatkan screenshot aplikasi yang sudah dijalankan.")
+        st.markdown("**🖥️ Hasil Akhir Aplikasi (Screenshot)**")
+        tampilkan_gambar_gui(
+            "hasil_gui",
+            "Tampilan Aplikasi Desktop Python GUI Saat Berjalan — Kelompok B07",
+            "⏳ Menunggu file `hasil_gui.png` atau `.jpg` diunggah ke GitHub."
+        )
+
+    st.subheader("🧩 Penjelasan Komponen Utama Aplikasi GUI")
+    with st.container(border=True):
+        st.markdown("""
+        - **1. Panel Input & Load Dataset:** Tombol untuk memilih dan memuat file data meteorologi (`.csv` dari Open-Meteo / NASA POWER).
+        - **2. Ringkasan Statistik Fisis:** Menampilkan perhitungan otomatis nilai rata-rata (*mean*), median, standar deviasi, dan intensitas curah hujan maksimum.
+        - **3. Kanvas Visualisasi Grafik:** Menampilkan grafik deret waktu (*time-series*) curah hujan serta distribusi kategori hujan harian.
+        - **4. Panel Prediksi & Klasifikasi (Random Forest):** Kolom input parameter atmosfer (suhu, kelembapan relatif, tekanan/angin) untuk memprediksi kategori intensitas hujan secara otomatis.
+        """)
 
 # Data & analisis
 elif menu == "Data & Analisis":
