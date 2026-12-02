@@ -170,40 +170,74 @@ elif menu == "Algoritma & Source Code":
 # GUI & simulasi
 elif menu == "GUI & Simulasi":
     section_heading("02", "GUI & simulasi", "Ubah parameter untuk melihat bagaimana hasil klasifikasi berubah.")
-    st.subheader("Simulasi kondisi atmosfer")
-    left, middle, right = st.columns(3)
-    with left:
-        suhu_c = st.slider("Suhu udara (°C)", 15.0, 38.0, 26.0, 0.5)
-    with middle:
-        kelembapan = st.slider("Kelembapan relatif (%)", 30, 100, 82, 1)
-    with right:
-        hujan_mm = st.slider("Curah hujan (mm/hari)", 0.0, 150.0, 23.5, 0.5)
+    st.subheader("🌦️ Dashboard Simulasi Kondisi Atmosfer (Live Prototype)")
+    st.caption("Prototipe interaktif dari logika klasifikasi curah hujan BMKG & perhitungan parameter fisis atmosfer Kelompok B07.")
 
+    # Slider kontrol interaktif
+    with st.expander("🎛️ Atur Parameter Input Simulasi", expanded=True):
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            suhu_c = st.slider("🌡️ Suhu Udara (°C)", 15.0, 38.0, 22.0, 0.5)
+        with c2:
+            kelembapan = st.slider("💧 Kelembapan (%)", 30, 100, 96, 1)
+        with c3:
+            hujan_mm = st.slider("🌧️ Curah Hujan (mm)", 0.0, 150.0, 18.5, 0.5)
+        with c4:
+            tekanan = st.slider("🧭 Tekanan (hPa)", 990, 1030, 1014, 1)
+
+    # Perhitungan Fisika & Klasifikasi BMKG
     titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
     kategori = classify_rainfall(hujan_mm)
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Kategori curah hujan", kategori, f"{hujan_mm:.1f} mm/hari")
-    m2.metric("Estimasi titik embun", f"{titik_embun:.1f} °C")
-    m3.metric("Kelembapan relatif", f"{kelembapan}%")
+    persen_bar = min(int((hujan_mm / 120.0) * 100), 100)
 
     if hujan_mm <= 0:
-        st.info("Tidak ada curah hujan pada nilai input.")
+        ket_status = "Atmosfer stabil, tidak terdeteksi presipitasi."
     elif hujan_mm <= 20:
-        st.success("Termasuk kelompok hujan ringan.")
+        ket_status = "Presipitasi ringan (0.5 – 20 mm/hari). Aktivitas luar ruangan relatif aman."
     elif hujan_mm <= 50:
-        st.info("Termasuk kelompok hujan sedang.")
+        ket_status = "Presipitasi sedang (20 – 50 mm/hari). Waspada jalan licin dan genangan ringan."
     elif hujan_mm <= 100:
-        st.warning("Termasuk kelompok hujan lebat.")
+        ket_status = "Presipitasi lebat (50 – 100 mm/hari). Potensi luapan drainase dan banjir lokal."
     else:
-        st.error("Termasuk kelompok hujan sangat lebat.")
+        ket_status = "Presipitasi ekstrem (> 100 mm/hari). Siaga tinggi bencana hidrometeorologi."
 
-    with st.expander("Bagaimana hasil ini dihitung?"):
-        st.write(
-            "Kategori ditentukan dari nilai curah hujan yang dimasukkan. "
-            "Titik embun di sini memakai pendekatan sederhana dari suhu udara "
-            "dan kelembapan relatif, sehingga hasilnya merupakan estimasi."
-        )
+    # Tampilan Kartu Bento Grid ala Aplikasi Cuaca Modern
+    st.markdown(f"""
+    <div style="background: #131c31; border: 1px solid #23304d; border-radius: 16px; padding: 20px; margin-bottom: 14px;">
+        <div style="color: #94a3b8; font-size: 13px; font-weight: 600;">Status Intensitas Presipitasi (Standar BMKG)</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+            <span style="color: #f8fafc; font-size: 24px; font-weight: 800;">{kategori}</span>
+            <span style="color: #38bdf8; font-size: 26px; font-weight: 800;">{hujan_mm:.1f} <span style="font-size:14px;">mm</span></span>
+        </div>
+        <p style="color: #cbd5e1; font-size: 13.5px; margin: 6px 0 12px 0;">{ket_status}</p>
+        <div style="background: linear-gradient(90deg, #38bdf8 0%, #4ade80 35%, #facc15 65%, #ef4444 100%); height: 8px; border-radius: 10px; position: relative;">
+            <div style="width: 14px; height: 14px; background: white; border: 3px solid #0f172a; border-radius: 50%; position: absolute; top: -3px; left: calc({persen_bar}% - 7px);"></div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+        <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
+            <div style="color: #94a3b8; font-size: 13px;">🌡️ Suhu Udara</div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{suhu_c:.1f}°</div>
+            <div style="color: #64748b; font-size: 12px;">Kondisi termal</div>
+        </div>
+        <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
+            <div style="color: #94a3b8; font-size: 13px;">💧 Kelembapan</div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{kelembapan}<span style="font-size:15px;"> %</span></div>
+            <div style="color: #64748b; font-size: 12px;">Kelembapan relatif</div>
+        </div>
+        <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
+            <div style="color: #94a3b8; font-size: 13px;">🌫️ Titik Embun</div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{titik_embun}°</div>
+            <div style="color: #64748b; font-size: 12px;">Estimasi kondensasi</div>
+        </div>
+        <div style="background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 16px;">
+            <div style="color: #94a3b8; font-size: 13px;">🧭 Tekanan Udara</div>
+            <div style="color: #f8fafc; font-size: 26px; font-weight: 700; margin-top: 6px;">{tekanan} <span style="font-size:14px;">hPa</span></div>
+            <div style="color: #64748b; font-size: 12px;">Tekanan permukaan</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.subheader("Dokumentasi tampilan")
     
