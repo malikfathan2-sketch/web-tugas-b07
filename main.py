@@ -241,11 +241,7 @@ with col_link2:
 st.link_button("🌐 Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary", use_container_width=True)
 
 ==========================================
-
-
 MENU 02: GUI & SIMULASI
-
-
 ==========================================
 
 elif menu == "GUI & Simulasi":
@@ -359,11 +355,7 @@ st.markdown("""
 """)
 
 ==========================================
-
-
 MENU 03: DATA & ANALISIS
-
-
 ==========================================
 
 elif menu == "Data & Analisis":
@@ -415,11 +407,7 @@ else:
 st.warning("Dataset belum memiliki kolom numerik untuk dibuat grafik.")
 
 ==========================================
-
-
 MENU 04: FLOWCHART & SISTEM
-
-
 ==========================================
 
 elif menu == "Flowchart & Sistem":
@@ -448,11 +436,7 @@ st.subheader("Diagram Alir Interaksi Pengguna & Fitur RainPlan Bandung")
 tampilkan_flowchart("flowchart_gui", "Flowchart Aplikasi RainPlan Bandung — Kelompok B07", "Flowchart GUI")
 
 ==========================================
-
-
 MENU 05: LAPORAN & DOKUMENTASI
-
-
 ==========================================
 
 elif menu == "Laporan & Dokumentasi":
