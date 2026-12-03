@@ -131,41 +131,55 @@ if menu == "Ringkasan":
     st.info("Data yang tampil saat pertama dibuka adalah data contoh. Gunakan menu Data & Analisis untuk mencoba dataset sendiri.")
 
 # Algoritma
+# Algoritma
 elif menu == "Algoritma & Source Code":
-    section_heading("01", "Algoritma & source code", "Urutan kerja program dari data masuk sampai hasil ditampilkan.")
-    st.subheader("Alur pengolahan data")
-    steps = [
-        ("1", "Input", "Memuat data curah hujan dari file CSV."),
-        ("2", "Pemeriksaan", "Memeriksa kolom dan nilai kosong pada dataset."),
-        ("3", "Analisis", "Menghitung ringkasan statistik data."),
-        ("4", "Klasifikasi", "Mengelompokkan intensitas berdasarkan curah hujan."),
-        ("5", "Visualisasi", "Menampilkan tabel, metrik, dan grafik.")
-    ]
-    for number, title, description in steps:
-        with st.container(border=True):
-            st.markdown(f"**{number}. {title}**")
-            st.caption(description)
+    section_heading("01", "Algoritma & source code", "Alur komputasi, kode model Machine Learning (Random Forest & HistGradientBoosting), dan kode aplikasi GUI.")
+    
+    # Ringkasan spesifikasi teknis dari kode asli kelompok
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Titik Koordinat", "Bandung", "-6.9175°S, 107.6191°E")
+    c2.metric("Model ML", "RF & HGB", "Ensemble Regressor")
+    c3.metric("Horizon Prediksi", "7 Hari", "t+1 s.d. t+7")
+    c4.metric("Ambang Hujan", "≥ 1.0 mm", "Klasifikasi BMKG")
 
-    st.subheader("Fungsi klasifikasi")
-    st.caption("Contoh fungsi Python untuk mengelompokkan curah hujan.")
-    kode = "\n".join([
-        "def klasifikasi_hujan(curah_hujan_mm):",
-        "    if curah_hujan_mm <= 0:",
-        '        return "Tidak hujan"',
-        "    elif curah_hujan_mm <= 20:",
-        '        return "Hujan ringan"',
-        "    elif curah_hujan_mm <= 50:",
-        '        return "Hujan sedang"',
-        "    elif curah_hujan_mm <= 100:",
-        '        return "Hujan lebat"',
-        "    else:",
-        '        return "Hujan sangat lebat"'
-    ])
-    st.code(kode, language="python")
+    tab_alg, tab_ml, tab_gui = st.tabs(["🧠 1. Alur Algoritma", "🌲 2. Source Code Machine Learning", "🖥️ 3. Source Code Aplikasi GUI"])
 
-    st.subheader("Repository")
-    st.text_input("Link GitHub kelompok", placeholder="https://github.com/username/nama-repository")
-    st.warning("Batas kategori di atas mengikuti contoh pada rancangan kode. Pastikan kembali kesesuaiannya dengan acuan klasifikasi yang dipakai dalam laporan.")
+    with tab_alg:
+        st.subheader("Tahapan Pemrosesan & Pemodelan Data")
+        steps = [
+            ("1", "Akuisisi & Penggabungan Data", "Mengambil data historis harian Bandung (-6.9175, 107.6191) dari Open-Meteo API sejak 2020-01-01 dan menggabungkannya dengan dataset NASA POWER (konversi tekanan kPa ke hPa)."),
+            ("2", "Pembersihan Data (Data Cleaning)", "Menyaring nilai anomali sensor (-900, NaN, RH > 100%, tekanan ekstrem) dan mengisi kekosongan menggunakan interpolasi linear."),
+            ("3", "Rekayasa Fitur (Feature Engineering)", "Membentuk fitur musiman siklik (sin/cos Day-of-Year), fitur lag (1, 2, 3, 7, 14 hari), serta statistik rolling window (3, 7, 14 hari)."),
+            ("4", "Pelatihan & Evaluasi Model", "Melatih Random Forest Regressor dan HistGradientBoosting Regressor dengan pembagian kronologis 80% data latih dan 20% data uji (dievaluasi dengan MAE, RMSE, dan Akurasi)."),
+            ("5", "Prediksi 7 Hari & Klasifikasi", "Memprediksi curah hujan t+1 hingga t+7 dari rata-rata kedua model dan mengklasifikasikan intensitasnya sesuai standar BMKG.")
+        ]
+        for number, title, description in steps:
+            with st.container(border=True):
+                st.markdown(f"**{number}. {title}**")
+                st.caption(description)
+
+    with tab_ml:
+        st.subheader("Kode Lengkap Pipeline Machine Learning (`model_ml.py`)")
+        st.caption("Meliputi pengambilan API Open-Meteo, penggabungan NASA POWER, feature engineering, evaluasi 80/20, dan prediksi 7 hari ke depan.")
+        try:
+            with open("model_ml.py", "r", encoding="utf-8") as f_ml:
+                isi_kode_ml = f_ml.read()
+            st.download_button(
+                "⬇️ Unduh File Python ML (model_ml.py)",
+                data=isi_kode_ml,
+                file_name="model_ml_b07.py",
+                mime="text/x-python"
+            )
+            st.code(isi_kode_ml, language="python")
+        except Exception:
+            st.warning("File `model_ml.py` belum ditemukan di GitHub. Pastikan kamu sudah menyimpannya dengan nama `model_ml.py`.")
+
+    with tab_gui:
+        st.subheader("Kode Antarmuka Aplikasi Desktop (GUI)")
+        st.info("⏳ Menunggu pengiriman kode aplikasi GUI dari tim. Nanti akan ditampilkan di tab ini beserta tombol unduhnya.")
+
+    st.subheader("🔗 Repository GitHub Kelompok B07")
+    st.link_button("🚀 Buka Repository Resmi Kelompok B07", "https://github.com", type="primary")
 
 # GUI & simulasi
 elif menu == "GUI & Simulasi":
