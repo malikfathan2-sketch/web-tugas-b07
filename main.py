@@ -170,6 +170,9 @@ if sumber == "🌐 Open-Meteo Dataset":
             df = baca_csv_pintar("data_nasa.csv")
         except Exception:
             df = data_dummy.copy()
+    else:
+        up = st.file_uploader("Unggah CSV", type=["csv"])
+        df = pd.read_csv(up) if up else data_dummy.copy()
 else:
 up = st.file_uploader("Unggah CSV", type=["csv"])
 df = pd.read_csv(up) if up else data_dummy.copy()
