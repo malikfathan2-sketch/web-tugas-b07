@@ -240,9 +240,9 @@ st.link_button("📂 Repository GitHub Kelompok B07", "github.com", use_containe
 with col_link2:
 st.link_button("🌐 Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary", use_container_width=True)
 
-==========================================
-MENU 02: GUI & SIMULASI
-==========================================
+# ==========================================
+# MENU 02: GUI & SIMULASI
+# ==========================================
 
 elif menu == "GUI & Simulasi":
 section_heading("02", "GUI & simulasi", "Dashboard cuaca berbasis data observasi Bandung, simulasi interaktif, dan dokumentasi aplikasi RainPlan Bandung.")
@@ -354,9 +354,9 @@ st.markdown("""
 - 4. Manajemen Daftar Kegiatan: Menyimpan jadwal kegiatan yang telah diverifikasi aman dari potensi hujan lebat.
 """)
 
-==========================================
-MENU 03: DATA & ANALISIS
-==========================================
+# ==========================================
+# MENU 03: DATA & ANALISIS
+# ==========================================
 
 elif menu == "Data & Analisis":
 section_heading("03", "Data & analisis", "Eksplorasi dataset meteorologi asli Bandung dari Open-Meteo dan NASA POWER.")
@@ -406,9 +406,9 @@ st.download_button("⬇️ Unduh Dataset Ini (.CSV)", data=csv_download, file_na
 else:
 st.warning("Dataset belum memiliki kolom numerik untuk dibuat grafik.")
 
-==========================================
-MENU 04: FLOWCHART & SISTEM
-==========================================
+# ==========================================
+# MENU 04: FLOWCHART & SISTEM
+# ==========================================
 
 elif menu == "Flowchart & Sistem":
 section_heading("04", "Flowchart & sistem", "Diagram alir algoritma Machine Learning dan sistem aplikasi RainPlan Bandung.")
@@ -435,9 +435,9 @@ with tab_gui:
 st.subheader("Diagram Alir Interaksi Pengguna & Fitur RainPlan Bandung")
 tampilkan_flowchart("flowchart_gui", "Flowchart Aplikasi RainPlan Bandung — Kelompok B07", "Flowchart GUI")
 
-==========================================
-MENU 05: LAPORAN & DOKUMENTASI
-==========================================
+# ==========================================
+# MENU 05: LAPORAN & DOKUMENTASI
+# ==========================================
 
 elif menu == "Laporan & Dokumentasi":
 section_heading("05", "Laporan & dokumentasi", "Dokumentasi akademis lengkap latar belakang fisika, metodologi komputasi, dan referensi Kelompok B07.")
