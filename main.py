@@ -161,8 +161,8 @@ elif menu == "GUI & Simulasi":
         else: st.info("⏳ Menunggu hasil_gui.png / .jpg di GitHub.")
 
 peta_file = {"🌐 Open-Meteo Dataset": "data_openmeteo.csv", "🛰️ NASA POWER Dataset": "data_nasa.csv"}
-    if sumber in peta_file:
-        try: df = baca_csv_pintar(peta_file[sumber])
+if sumber in peta_file:
+    try: df = baca_csv_pintar(peta_file[sumber])
         except Exception: df = data_dummy.copy()
     else:
         up = st.file_uploader("Unggah CSV", type=["csv"])
