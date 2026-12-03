@@ -219,7 +219,7 @@ elif menu == "Algoritma & Source Code":
         st.subheader("Kode Lengkap Pipeline Machine Learning (`model_ml.py`)")
         try:
             with open("model_ml.py", "r", encoding="utf-8") as f_ml:
-isi_kode_ml = f_ml.read()
+                isi_kode_ml = f_ml.read()
 st.download_button("⬇️ Unduh File Python ML (model_ml.py)", data=isi_kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
 st.code(isi_kode_ml, language="python")
 except Exception:
