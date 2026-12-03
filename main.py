@@ -220,25 +220,25 @@ elif menu == "Algoritma & Source Code":
         try:
             with open("model_ml.py", "r", encoding="utf-8") as f_ml:
                 isi_kode_ml = f_ml.read()
-st.download_button("⬇️ Unduh File Python ML (model_ml.py)", data=isi_kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
-st.code(isi_kode_ml, language="python")
-except Exception:
-st.warning("File model_ml.py belum ditemukan di GitHub.")
-with tab_gui:
-st.subheader("Kode Aplikasi RainPlan Bandung (app_gui.py)")
-try:
-with open("app_gui.py", "r", encoding="utf-8") as f_gui:
-isi_kode_gui = f_gui.read()
-st.download_button("⬇️ Unduh File Aplikasi GUI (app_gui.py)", data=isi_kode_gui, file_name="app_gui_b07.py", mime="text/x-python")
-st.code(isi_kode_gui, language="python")
-except Exception:
-st.info("⏳ Menunggu unggahan file app_gui.py ke GitHub (atau akses langsung prototipe web RainPlan Bandung melalui tombol di bawah).")
-st.markdown("---")
-col_link1, col_link2 = st.columns(2)
-with col_link1:
-st.link_button("📂 Repository GitHub Kelompok B07", "github.com", use_container_width=True)
-with col_link2:
-st.link_button("🌐 Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary", use_container_width=True)
+                st.download_button("⬇️ Unduh File Python ML (model_ml.py)", data=isi_kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
+                st.code(isi_kode_ml, language="python")
+    except Exception:
+        st.warning("File model_ml.py belum ditemukan di GitHub.")
+    with tab_gui:
+        st.subheader("Kode Aplikasi RainPlan Bandung (app_gui.py)")
+        try:
+            with open("app_gui.py", "r", encoding="utf-8") as f_gui:
+            isi_kode_gui = f_gui.read()
+            st.download_button("⬇️ Unduh File Aplikasi GUI (app_gui.py)", data=isi_kode_gui, file_name="app_gui_b07.py", mime="text/x-python")
+            st.code(isi_kode_gui, language="python")
+    except Exception:
+        st.info("⏳ Menunggu unggahan file app_gui.py ke GitHub (atau akses langsung prototipe web RainPlan Bandung melalui tombol di bawah).")
+        st.markdown("---")
+        col_link1, col_link2 = st.columns(2)
+    with col_link1:
+        st.link_button("📂 Repository GitHub Kelompok B07", "github.com", use_container_width=True)
+    with col_link2:
+        st.link_button("🌐 Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary", use_container_width=True)
 
 # ==========================================
 # MENU 02: GUI & SIMULASI
