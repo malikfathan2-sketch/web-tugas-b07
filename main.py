@@ -160,13 +160,10 @@ elif menu == "GUI & Simulasi":
             except Exception: pass
         else: st.info("⏳ Menunggu hasil_gui.png / .jpg di GitHub.")
 
-peta_file = {"🌐 Open-Meteo Dataset": "data_openmeteo.csv", "🛰️ NASA POWER Dataset": "data_nasa.csv"}
-if sumber in peta_file:
-    try: df = baca_csv_pintar(peta_file[sumber])
-        except Exception: df = data_dummy.copy()
-    else:
-        up = st.file_uploader("Unggah CSV", type=["csv"])
-        df = pd.read_csv(up) if up else data_dummy.copy()
+import os
+    peta_file = {"🌐 Open-Meteo Dataset": "data_openmeteo.csv", "🛰️ NASA POWER Dataset": "data_nasa.csv"}
+    up = st.file_uploader("Unggah CSV", type=["csv"]) if sumber == "📂 Unggah CSV Lain" else None
+    df = baca_csv_pintar(peta_file[sumber]) if (sumber in peta_file and os.path.exists(peta_file[sumber])) else (pd.read_csv(up) if up else data_dummy.copy())
 else:
 up = st.file_uploader("Unggah CSV", type=["csv"])
 df = pd.read_csv(up) if up else data_dummy.copy()
