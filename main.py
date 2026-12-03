@@ -160,15 +160,16 @@ elif menu == "GUI & Simulasi":
             except Exception: pass
         else: st.info("⏳ Menunggu hasil_gui.png / .jpg di GitHub.")
 
-elif menu == "Data & Analisis":
-    st.header("03 · Data & Analisis")
-    sumber = st.radio("Sumber Dataset:", ["🌐 Open-Meteo Dataset", "🛰️ NASA POWER Dataset", "📂 Unggah CSV Lain"], horizontal=True)
 if sumber == "🌐 Open-Meteo Dataset":
-try: df = baca_csv_pintar("data_openmeteo.csv")
-except Exception: df = data_dummy.copy()
-elif sumber == "🛰️ NASA POWER Dataset":
-try: df = baca_csv_pintar("data_nasa.csv")
-except Exception: df = data_dummy.copy()
+        try:
+            df = baca_csv_pintar("data_openmeteo.csv")
+        except Exception:
+            df = data_dummy.copy()
+    elif sumber == "🛰️ NASA POWER Dataset":
+        try:
+            df = baca_csv_pintar("data_nasa.csv")
+        except Exception:
+            df = data_dummy.copy()
 else:
 up = st.file_uploader("Unggah CSV", type=["csv"])
 df = pd.read_csv(up) if up else data_dummy.copy()
