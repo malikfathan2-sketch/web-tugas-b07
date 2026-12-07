@@ -289,18 +289,15 @@ elif menu == "Machine Learning":
 elif menu == "Validasi & Interpretasi":
     section_header("07", "Validasi Model & Interpretasi Fisis", "Evaluasi performa prediksi secara kronologis (80% data latih, 20% data uji) dan implikasi praktisnya.")
 if os.path.exists("output_evaluasi_model.csv"):
-    df_eval = pd.read_csv("output_evaluasi_model.csv")
-else:
-st.caption("Menampilkan metrik evaluasi contoh (dummy) sebelum file output_evaluasi_model.csv diunggah.")
-df_eval = pd.DataFrame({
-"Horizon": ["target_t+1", "target_t+2", "target_t+3", "target_t+4", "target_t+5", "target_t+6", "target_t+7"],
-"RF_MAE": [4.12, 4.85, 5.10, 5.34, 5.48, 5.61, 5.79],
-"RF_RMSE": [7.45, 8.32, 8.76, 9.05, 9.21, 9.40, 9.62],
-"HGB_MAE": [3.98, 4.71, 4.96, 5.22, 5.39, 5.54, 5.70],
-"HGB_RMSE": [7.28, 8.15, 8.60, 8.91, 9.10, 9.29, 9.51],
-"HGB_Akurasi_Hujan_%": [76.4, 73.1, 71.5, 70.2, 69.4, 68.8, 68.0]
-})
-st.dataframe(df_eval, use_container_width=True, hide_index=True)
+    df_eval = pd.read_csv("output_evaluasi_model.csv") if os.path.exists("output_evaluasi_model.csv") else pd.DataFrame({
+        "Horizon": ["target_t+1", "target_t+2", "target_t+3", "target_t+4", "target_t+5", "target_t+6", "target_t+7"],
+        "RF_MAE": [4.12, 4.85, 5.10, 5.34, 5.48, 5.61, 5.79],
+        "RF_RMSE": [7.45, 8.32, 8.76, 9.05, 9.21, 9.40, 9.62],
+        "HGB_MAE": [3.98, 4.71, 4.96, 5.22, 5.39, 5.54, 5.70],
+        "HGB_RMSE": [7.28, 8.15, 8.60, 8.91, 9.10, 9.29, 9.51],
+        "HGB_Akurasi_Hujan_%": [76.4, 73.1, 71.5, 70.2, 69.4, 68.8, 68.0]
+    })
+    st.dataframe(df_eval, use_container_width=True, hide_index=True)
 st.subheader("Interpretasi Fisis & Keterbatasan")
 st.write(
 "1. Penurunan Akurasi Terhadap Horizon Waktu: Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
