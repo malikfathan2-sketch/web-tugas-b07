@@ -311,7 +311,7 @@ elif menu == "GUI":
     st.subheader("Ringkasan Parameter Atmosfer Bandung")
     sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
     suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
-        if sumber_gui == "Simulasi Manual":
+    if sumber_gui == "Simulasi Manual":
         c1, c2, c3 = st.columns(3)
         suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
         kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
