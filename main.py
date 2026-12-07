@@ -298,12 +298,13 @@ if os.path.exists("output_evaluasi_model.csv"):
         "HGB_Akurasi_Hujan_%": [76.4, 73.1, 71.5, 70.2, 69.4, 68.8, 68.0]
     })
     st.dataframe(df_eval, use_container_width=True, hide_index=True)
+
     st.subheader("Interpretasi Fisis & Keterbatasan")
     st.write(
-    "1. Penurunan Akurasi Terhadap Horizon Waktu: Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
-    "t+1 menuju t+7 karena sifat atmosfer tropis yang chaotik dan pertumbuhan awan konvektif lokal di cekungan Bandung.\n"
-    "2. Relevansi Perencanaan Aktivitas: Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
-    "kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
+        "1. **Penurunan Akurasi Terhadap Horizon Waktu:** Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
+        "t+1 menuju t+7 karena sifat atmosfer tropis yang chaotik dan pertumbuhan awan konvektif lokal di cekungan Bandung.\n"
+        "2. **Relevansi Perencanaan Aktivitas:** Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
+        "kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
     )
 elif menu == "GUI":
     section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
