@@ -317,7 +317,18 @@ elif menu == "GUI":
         kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
         hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
     titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
-m1, m2, m3, m4 = st.columns(4)
+elif menu == "GUI":
+    section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
+    st.link_button("Buka Aplikasi RainPlan Bandung", "https://deplexo.com", type="primary")
+    sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
+    suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
+    if sumber_gui == "Simulasi Manual":
+        c1, c2, c3 = st.columns(3)
+        suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
+        kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
+        hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
+    titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
+    m1, m2, m3, m4 = st.columns(4)
 m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
 m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
 m3.metric("Titik Embun", f"{titik_embun} °C")
