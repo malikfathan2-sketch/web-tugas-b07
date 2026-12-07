@@ -1,363 +1,297 @@
-import base64
-import os
 import streamlit as st
 import pandas as pd
+from pathlib import Path
 
-st.set_page_config(
-    page_title="RainPlan Bandung | Dokumentasi Proyek Fisika B07",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+st.set_page_config(page_title="Rainfall Data Analyzer | Kelompok B07",
+                   page_icon="🌧️", layout="wide")
 
 st.markdown("""
 <style>
-    .stApp { background-color: #0b132b; color: #e2e8f0; font-family: 'Inter', -apple-system, sans-serif; }
-    [data-testid="stSidebar"] { background-color: #0f172a; border-right: 1px solid #1e293b; }
-    [data-testid="stSidebar"] * { color: #cbd5e1 !important; }
-    .header-box {
-        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 100%);
-        padding: 26px 30px; border-radius: 12px; border-left: 5px solid #38bdf8;
-        margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-    .header-sub { color: #93c5fd; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-    .header-title { color: #ffffff; font-size: 30px; font-weight: 700; margin: 6px 0; }
-    .header-desc { color: #cbd5e1; font-size: 14.5px; margin: 0; line-height: 1.5; }
-    .sec-head { border-bottom: 1px solid #1e293b; padding-bottom: 8px; margin: 12px 0 16px 0; }
-    .sec-tag { color: #38bdf8; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
-    .sec-name { color: #f8fafc; font-size: 24px; font-weight: 700; margin: 2px 0; }
-    .sec-note { color: #94a3b8; font-size: 13.5px; margin: 0; }
-    div[data-testid="stMetric"] {
-        background-color: #131c31; border: 1px solid #23304d;
-        padding: 14px 16px; border-radius: 10px;
-    }
-    footer { visibility: hidden; }
+.stApp{background:#f5f8fb;color:#172b42}
+[data-testid="stSidebar"]{background:#14243b}
+[data-testid="stSidebar"] *{color:#edf4fb!important}
+.hero{background:linear-gradient(115deg,#14243b,#244d70);padding:28px 32px;
+border-radius:14px;color:white;margin-bottom:22px;border-left:5px solid #78b6d8}
+.hero h1{color:white!important;font-size:32px;margin:8px 0}
+.hero p{color:#e0ebf4!important;margin:0}
+.draft{display:inline-block;padding:4px 9px;border-radius:20px;
+background:#fff2d8;color:#805b12;font-size:11px;font-weight:700}
+div[data-testid="stMetric"]{background:white;border:1px solid #dce6ee;padding:13px;border-radius:10px}
+footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
+def heading(no, title, note):
+    st.markdown(f"## {no} · {title}")
+    st.caption(note)
 
-def section_header(kode, judul, catatan):
-    st.markdown(
-        f'<div class="sec-head"><div class="sec-tag">Bab {kode}</div>'
-        f'<div class="sec-name">{judul}</div><p class="sec-note">{catatan}</p></div>',
-        unsafe_allow_html=True
-    )
+def draft(msg):
+    st.markdown('<span class="draft">DRAFT SEMENTARA</span>', unsafe_allow_html=True)
+    st.info(msg)
 
+def classify_rainfall(v):
+    if pd.isna(v): return "Tidak diketahui"
+    if v <= 0: return "Tidak hujan"
+    if v <= 20: return "Hujan ringan"
+    if v <= 50: return "Hujan sedang"
+    if v <= 100: return "Hujan lebat"
+    return "Hujan sangat lebat"
 
-def classify_rainfall(mm):
-    if mm < 1.0:
-        return "Tidak Hujan (Cerah / Berawan)"
-    elif mm < 20.0:
-        return "Hujan Ringan"
-    elif mm < 50.0:
-        return "Hujan Sedang"
-    elif mm < 100.0:
-        return "Hujan Lebat"
-    return "Hujan Sangat Lebat / Ekstrem"
-
-
-def baca_csv_pintar(nama_file):
-    with open(nama_file, "r", encoding="utf-8", errors="ignore") as f:
-        baris_awal = [f.readline() for _ in range(30)]
+def read_csv_flexible(filename):
+    p = Path(filename)
+    if not p.exists(): return None
+    lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()[:40]
     skip = 0
-    for idx, baris in enumerate(baris_awal):
-        if "-END HEADER-" in baris:
-            skip = idx + 1
+    for i, line in enumerate(lines):
+        low = line.lower().strip()
+        if "-end header-" in low:
+            skip = i + 1
             break
-        if baris.lower().startswith(("time,", "date,", "tanggal,", "year,")):
-            skip = idx
+        if low.startswith(("time,", "date,", "tanggal,", "year,")):
+            skip = i
             break
-    return pd.read_csv(nama_file, skiprows=skip)
+    return pd.read_csv(p, skiprows=skip)
 
-
-data_dummy = pd.DataFrame({
-    "Tanggal": ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05"],
-    "Suhu_Max_C": [27.4, 25.8, 28.1, 24.9, 26.5],
-    "Kelembapan_%": list((78, 89, 74, 94, 83)),
-    "Tekanan_hPa": [1012.4, 1010.8, 1013.5, 1009.9, 1011.7],
-    "Curah_Hujan_mm": [4.2, 42.5, 0.0, 78.0, 15.6]
-})
-
-KODE_GUI_DUMMY = '''import tkinter as tk
-from tkinter import ttk, messagebox
-import pandas as pd
-
-# Contoh kerangka antarmuka RainPlan Bandung (Placeholder sebelum file final diunggah)
-class RainPlanApp:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("RainPlan Bandung - Perencanaan Aktivitas Berbasis Prediksi Hujan")
-        self.root.geometry("720x480")
-
-        ttk.Label(root, text="RainPlan Bandung (Kelompok B07)", font=("Segoe UI", 14, "bold")).pack(pady=10)
-        self.kegiatan_var = tk.StringVar()
-        ttk.Entry(root, textvariable=self.kegiatan_var, width=40).pack(pady=5)
-        ttk.Button(root, text="Cek Prediksi Hujan", command=self.cek_prediksi).pack(pady=10)
-
-    def cek_prediksi(self):
-        nama = self.kegiatan_var.get() or "Kegiatan Lapangan"
-        messagebox.showinfo("Hasil Prediksi", f"Rekomendasi untuk '{nama}': Aman dilaksanakan (Curah hujan < 1.0 mm).")
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = RainPlanApp(root)
-    root.mainloop()
-'''
+def code_panel(filename):
+    p = Path(filename)
+    if not p.exists():
+        st.warning(f"File `{filename}` belum tersedia. Implementasi aktual belum dapat ditampilkan.")
+        return
+    content = p.read_text(encoding="utf-8", errors="replace")
+    st.download_button(f"Unduh {filename}", content, file_name=filename,
+                       mime="text/x-python", key=f"dl_{filename}")
+    st.code(content, language="python")
 
 st.markdown("""
-<div class="header-box">
-    <div class="header-sub">Program Studi Fisika · Algoritma dan Pemrograman · Kelompok B07</div>
-    <div class="header-title">RainPlan Bandung — Sistem Prediksi Hujan & Perencanaan Aktivitas</div>
-    <p class="header-desc">Dokumentasi Ilmiah & Komputasi Meteorologi Kota Bandung (-6.9175°S, 107.6191°E)<br>
-    <strong>Dosen Pengampu:</strong> Nanang Dwi Ardi, S.Si., M.T.</p>
+<div class="hero">
+<div style="font-size:11px;letter-spacing:1.3px;color:#b9d9ec;font-weight:700">
+BIDANG KEBUMIAN · TEMA 07 · KELOMPOK B07</div>
+<h1>🌧️ Rainfall Data Analyzer</h1>
+<p>Dokumentasi proyek analisis data curah hujan dan rancangan sistem pemantauan.</p>
 </div>
 """, unsafe_allow_html=True)
 
+pages = ["Perumusan Fisika", "Perancangan Algoritma", "Implementasi Python",
+         "Pengolahan Data", "Visualisasi", "Machine Learning",
+         "Validasi & Interpretasi", "GUI"]
+
 with st.sidebar:
-    st.markdown("### Navigasi Laporan")
-    st.caption("Kelompok B07 · Prodi Fisika")
-    menu = st.radio(
-        "Daftar Halaman:",
-        [
-            "Perumusan Fisika",
-            "Perancangan Algoritma",
-            "Implementasi Python",
-            "Pengolahan Data",
-            "Visualisasi",
-            "Machine Learning",
-            "Validasi & Interpretasi",
-            "GUI"
-        ]
-    )
+    st.markdown("## 🧭 Navigasi Proyek")
+    page = st.radio("Pilih halaman", pages)
     st.markdown("---")
-    st.markdown("**Anggota Kelompok B07**")
-    st.markdown(
-        "1. Citra Suci Rachmawati\n"
-        "2. Malik Fathan Annisyaf\n"
-        "3. Muhammad Farrel Alfarisi\n"
-        "4. Najya Belva Putri Bratania"
-    )
-    st.markdown("---")
-    st.caption("Dosen Pengampu:\nNanang Dwi Ardi, S.Si., M.T.")
-if menu == "Perumusan Fisika":
-    section_header("01", "Perumusan Fisika Atmosfer", "Landasan fisis presipitasi, termodinamika udara lembap, dan parameter meteorologi wilayah cekungan Bandung.")
+    st.markdown("**Kelompok B07**")
+    st.caption("Algoritma dan Pemrograman · 2026")
+    st.caption("Lokasi dan periode penelitian perlu dicocokkan dengan dataset final.")
+
+if page == "Perumusan Fisika":
+    heading("01", page, "Dasar fisis untuk memahami parameter atmosfer dan presipitasi.")
     st.write(
-        "Curah hujan (presipitasi) di wilayah cekungan Kota Bandung (-6.9175°S, 107.6191°E) dipengaruhi oleh proses "
-        "konveksi termal, pengangkatan orografis, serta tingkat kejenuhan uap air di atmosfer bagian bawah. "
-        "Dalam pemodelan ini, kondisi fisis atmosfer direpresentasikan melalui variabel suhu udara (T), kelembapan relatif (RH), "
-        "tekanan permukaan (Ps), dan kecepatan angin rata-rata pada ketinggian 10 meter."
+        "Curah hujan merupakan bagian dari proses presipitasi dalam siklus hidrologi. "
+        "Variasinya berkaitan dengan kondisi atmosfer seperti suhu udara, kelembapan, "
+        "tekanan udara, dan gerak massa udara. Beberapa variabel perlu diamati bersama "
+        "karena kejadian hujan tidak dapat dijelaskan hanya oleh satu parameter."
     )
-    st.subheader("Persamaan Fisis & Konversi Satuan")
-    st.latex(r"T_d \approx T - \frac{100 - RH}{5}")
-    st.caption("Persamaan pendekatan suhu titik embun (Dew Point) untuk mengestimasi ambang kondensasi uap air menjadi tetes awan.")
-    st.latex(r"P_{\text{hPa}} = 10 \times P_{\text{kPa}}")
-    st.caption("Konversi tekanan permukaan dari satuan kilopascal (NASA POWER) ke hektopascal (Open-Meteo).")
+    cols = st.columns(4)
+    for c, title, unit, desc in zip(cols,
+        ["Suhu udara", "Kelembapan relatif", "Tekanan udara", "Curah hujan"],
+        ["°C", "%", "hPa", "mm"],
+        ["Kondisi termal udara", "Tingkat kejenuhan uap air",
+         "Keadaan tekanan atmosfer", "Besaran presipitasi terukur"]):
+        with c:
+            with st.container(border=True):
+                st.markdown(f"**{title}**")
+                st.metric("Satuan", unit)
+                st.caption(desc)
+    st.latex(r"RH = \\frac{e}{e_s}\\times 100\\%")
+    st.caption("RH: kelembapan relatif; e: tekanan uap aktual; eₛ: tekanan uap jenuh.")
+    draft("Landasan konsep ini masih perlu disesuaikan dengan persamaan, asumsi, dan variabel yang benar-benar digunakan dalam laporan kelompok.")
 
-    st.subheader("Klasifikasi Intensitas Curah Hujan (Standar BMKG)")
-    tabel_bmkg = pd.DataFrame({
-        "Rentang Curah Hujan (mm/hari)": ["< 1.0 mm", "1.0 – 20.0 mm", "20.0 – 50.0 mm", "50.0 – 100.0 mm", ">= 100.0 mm"],
-        "Status Biner": ["Tidak Hujan", "Hujan", "Hujan", "Hujan", "Hujan"],
-        "Kategori Intensitas": ["Cerah / Berawan", "Hujan Ringan", "Hujan Sedang", "Hujan Lebat", "Hujan Sangat Lebat / Ekstrem"],
-        "Implikasi Aktivitas (RainPlan)": [
-            "Ideal untuk aktivitas luar ruangan",
-            "Aman dengan perlengkapan payung/jas hujan",
-            "Disarankan penyesuaian jadwal luar ruang",
-            "Waspada genangan dan kemacetan lalu lintas",
-            "Tunda perjalanan tidak mendesak"
-        ]
-    })
-    st.dataframe(tabel_bmkg, use_container_width=True, hide_index=True)
-
-elif menu == "Perancangan Algoritma":
-    section_header("02", "Perancangan Algoritma & Arsitektur Sistem", "Alur logika pemrosesan data meteorologi hingga integrasi rekomendasi aktivitas pada RainPlan Bandung.")
-    tahapan = [
-        ("Tahap 1 — Akuisisi Data Multi-Sumber", "Mengambil deret waktu harian Bandung sejak 1 Januari 2020 melalui Open-Meteo Archive API dan menggabungkannya dengan dataset satelit NASA POWER berdasarkan tanggal (YYYY-MM-DD)."),
-        ("Tahap 2 — Pembersihan & Normalisasi", "Menghapus kode galat sensor (-900), memfilter nilai tidak fisis (RH di luar 0–100%, tekanan ekstrem), serta mengisi kekosongan data menggunakan interpolasi linear."),
-        ("Tahap 3 — Rekayasa Fitur (Feature Engineering)", "Membentuk fitur periodik musiman (sin/cos Day-of-Year), fitur jeda waktu (lag 1, 2, 3, 7, 14 hari), dan statistik bergerak (rolling mean, max, sum)."),
-        ("Tahap 4 — Pelatihan Model Ensemble", "Melatih Random Forest Regressor dan HistGradientBoosting Regressor pada skala logaritmik log1p(P) untuk memprediksi curah hujan 7 hari ke depan (t+1 s.d. t+7)."),
-        ("Tahap 5 — Integrasi Aplikasi RainPlan Bandung", "Menyajikan hasil prediksi curah hujan harian ke dalam antarmuka perencanaan jadwal kegiatan, kalender cuaca, dan peta interaktif Kota Bandung.")
+elif page == "Perancangan Algoritma":
+    heading("02", page, "Urutan logika dari masukan data hingga keluaran analisis.")
+    stages = [
+        ("Masukan data", "Dataset meteorologi atau parameter dari pengguna."),
+        ("Pemeriksaan data", "Memeriksa kolom, format, nilai kosong, dan rentang."),
+        ("Pra-pemrosesan", "Membersihkan serta menyiapkan data."),
+        ("Pengolahan", "Menghitung statistik dan membentuk fitur."),
+        ("Pemodelan", "Menjalankan model ML jika implementasinya tersedia."),
+        ("Keluaran", "Menampilkan tabel, grafik, dan hasil model.")
     ]
-    for judul_t, desk_t in tahapan:
+    for i, (name, desc) in enumerate(stages, 1):
         with st.container(border=True):
-            st.markdown(f"**{judul_t}**")
-            st.caption(desk_t)
+            st.markdown(f"**{i}. {name}**")
+            st.caption(desc)
+    st.subheader("Flowchart GUI — backup konseptual")
+    draft("Diagram ini dibuat sebagai rancangan sementara dari fungsi yang disebut pada website awal. Flowchart final harus mengikuti alur aplikasi teman kelompok.")
+    dot = r"""
+    digraph GUI {
+      graph [rankdir=TB, bgcolor="transparent", nodesep=0.3, ranksep=0.4];
+      node [shape=box, style="rounded,filled", fillcolor="#e8f1f8",
+            color="#55758e", fontname="Arial", fontsize=10];
+      edge [color="#55758e"];
+      start [label="Mulai",shape=oval,fillcolor="#d5e9df"];
+      open [label="Buka aplikasi GUI"];
+      input [label="Pilih sumber data / input parameter"];
+      check [label="Periksa format dan kelengkapan",shape=diamond,fillcolor="#fff2d8"];
+      fix [label="Perbaiki input / pilih file valid"];
+      prep [label="Pra-pemrosesan dan analisis"];
+      ml [label="Proses Machine Learning (jika tersedia)"];
+      out [label="Tampilkan tabel, grafik, statistik, hasil model",fillcolor="#d5e9df"];
+      finish [label="Selesai",shape=oval,fillcolor="#d5e9df"];
+      start->open->input->check;
+      check->prep [label="Valid"];
+      check->fix [label="Tidak valid"];
+      fix->input;
+      prep->ml->out->finish;
+    }"""
+    st.graphviz_chart(dot, use_container_width=True)
+    st.caption("Cabang Machine Learning akan disesuaikan jika aplikasi final memakai alur berbeda.")
 
-    st.subheader("Diagram Alir (Flowchart)")
-    tab_f1, tab_f2 = st.tabs(["Flowchart Pemodelan Machine Learning", "Flowchart Aplikasi RainPlan Bandung"])
-    with tab_f1:
-        for ext in ["jpg", "jpeg", "png"]:
-            if os.path.exists(f"flowchart_ml.{ext}"):
-                st.image(f"flowchart_ml.{ext}", caption="Diagram Alir Pipeline Machine Learning — Kelompok B07", use_container_width=True)
-                break
-        else:
-            st.info("File flowchart_ml.jpg belum ditemukan di repositori.")
-    with tab_f2:
-        for ext in ["jpg", "jpeg", "png"]:
-            if os.path.exists(f"flowchart_gui.{ext}"):
-                st.image(f"flowchart_gui.{ext}", caption="Diagram Alir Antarmuka RainPlan Bandung — Kelompok B07", use_container_width=True)
-                break
-        else:
-            st.warning("Placeholder: Menunggu unggahan diagram alir GUI (flowchart_gui.jpg) dari tim.")
-
-elif menu == "Implementasi Python":
-    section_header("03", "Implementasi Kode Python", "Kode sumber lengkap modul Machine Learning (model_ml.py) dan antarmuka pengguna (app_gui.py).")
-    tab_c1, tab_c2 = st.tabs(["Modul Machine Learning (model_ml.py)", "Modul Antarmuka GUI (app_gui.py)"])
-    with tab_c1:
-        if os.path.exists("model_ml.py"):
-            with open("model_ml.py", "r", encoding="utf-8") as f:
-                kode_ml = f.read()
-            st.download_button("Unduh Kode model_ml.py", data=kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
-            st.code(kode_ml, language="python")
-        else:
-            st.warning("File model_ml.py belum ditemukan di repositori.")
-    with tab_c2:
-        if os.path.exists("app_gui.py"):
-            with open("app_gui.py", "r", encoding="utf-8") as f:
-                kode_gui = f.read()
-            st.caption("Menampilkan kode sumber asli aplikasi GUI kelompok.")
-        else:
-            kode_gui = KODE_GUI_DUMMY
-            st.info("Catatan: Menampilkan kerangka kode GUI sementara (dummy) sebelum file final diunggah.")
-        st.download_button("Unduh Kode app_gui.py", data=kode_gui, file_name="app_gui_b07.py", mime="text/x-python")
-        st.code(kode_gui, language="python")
-
-elif menu == "Pengolahan Data":
-    section_header("04", "Pengolahan Data Meteorologi", "Inspeksi dataset observasi Open-Meteo dan NASA POWER wilayah Kota Bandung (2020–2026).")
-    sumber = st.radio("Pilih Sumber Dataset:", ["Dataset Open-Meteo", "Dataset NASA POWER", "Unggah CSV Uji Coba"], horizontal=True)
-    if sumber == "Dataset Open-Meteo":
-        df = baca_csv_pintar("data_openmeteo.csv") if os.path.exists("data_openmeteo.csv") else data_dummy.copy()
-    elif sumber == "Dataset NASA POWER":
-        df = baca_csv_pintar("data_nasa.csv") if os.path.exists("data_nasa.csv") else data_dummy.copy()
-    else:
-        up = st.file_uploader("Unggah berkas CSV", type=["csv"])
-        df = pd.read_csv(up) if up is not None else data_dummy.copy()
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Jumlah Baris Observasi", f"{len(df):,} baris")
-    c2.metric("Jumlah Variabel Fitur", f"{len(df.columns)} kolom")
-    c3.metric("Koordinat Stasiun/Grid", "-6.9175°S, 107.6191°E")
-    st.dataframe(df, use_container_width=True, hide_index=True)
-
-elif menu == "Visualisasi":
-    section_header("05", "Visualisasi & Statistik Deskriptif", "Distribusi deret waktu dan ringkasan statistik parameter atmosfer Kota Bandung.")
-    sumber_vis = st.radio("Dataset Visualisasi:", ["Open-Meteo", "NASA POWER"], horizontal=True)
-    file_vis = "data_openmeteo.csv" if sumber_vis == "Open-Meteo" else "data_nasa.csv"
-    df_vis = baca_csv_pintar(file_vis) if os.path.exists(file_vis) else data_dummy.copy()
-
-    num_cols = df_vis.select_dtypes(include="number").columns.tolist()
-    if num_cols:
-        param = st.selectbox("Pilih Parameter Meteorologi:", num_cols)
-        vals = pd.to_numeric(df_vis[param], errors="coerce").dropna()
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Rata-rata (Mean)", f"{vals.mean():.2f}")
-        m2.metric("Median", f"{vals.median():.2f}")
-        m3.metric("Nilai Maksimum", f"{vals.max():.2f}")
-        m4.metric("Simpangan Baku", f"{vals.std():.2f}")
-        st.line_chart(vals.reset_index(drop=True), use_container_width=True)
-
-elif menu == "Machine Learning":
-    section_header("06", "Pemodelan Machine Learning", "Arsitektur ensemble Random Forest Regressor dan HistGradientBoostingRegressor untuk prediksi 7 hari.")
-    st.write(
-        "Untuk menangani distribusi curah hujan harian yang menceng ke kanan (banyak hari kering 0 mm dan sesekali "
-        "hujan lebat), variabel target ditransformasikan menggunakan fungsi logaritmik y_log = ln(1 + P). "
-        "Prediksi akhir pada setiap horizon (t+1 hingga t+7) diperoleh dari rata-rata keluaran kedua model."
-    )
-    col_m1, col_m2 = st.columns(2)
-    with col_m1:
+elif page == "Implementasi Python":
+    heading("03", page, "Perangkat lunak, pustaka, dan susunan program.")
+    for name, desc in [
+        ("Python", "Bahasa pemrograman utama."),
+        ("Pandas", "Membaca dan mengolah data tabular."),
+        ("Streamlit", "Membangun website dokumentasi/dashboard."),
+        ("Scikit-learn", "Pustaka Machine Learning yang disebut pada rancangan awal.")
+    ]:
         with st.container(border=True):
-            st.markdown("**Model 1: Random Forest Regressor**")
-            st.markdown("- Jumlah pohon (n_estimators): 200\n- Kedalaman maksimum (max_depth): 12\n- Minimum sampel daun: 3")
-    with col_m2:
-        with st.container(border=True):
-            st.markdown("**Model 2: HistGradientBoosting Regressor**")
-            st.markdown("- Iterasi maksimum (max_iter): 250\n- Laju pembelajaran (learning_rate): 0.04\n- Kedalaman maksimum: 7")
+            st.markdown(f"**{name}**")
+            st.caption(desc)
+    st.subheader("Source code website")
+    code_panel("main.py")
+    st.subheader("Source code Machine Learning")
+    code_panel("model_ml.py")
+    draft("File main(1).py yang diterima menjadi dasar restrukturisasi ini. File model_ml.py dan kode GUI desktop belum disertakan.")
 
-    st.subheader("Contoh Keluaran Prediksi 7 Hari ke Depan (t+1 s.d. t+7)")
-    if os.path.exists("output_prediksi_7_hari.csv"):
-        df_pred = pd.read_csv("output_prediksi_7_hari.csv")
-    else:
-        st.caption("Menampilkan tabel simulasi keluaran prediksi (dummy) sebelum file output_prediksi_7_hari.csv diunggah.")
-        df_pred = pd.DataFrame({
-            "Horizon": ["t+1", "t+2", "t+3", "t+4", "t+5", "t+6", "t+7"],
-            "Pred_RF_mm": [2.4, 14.8, 0.3, 26.5, 8.1, 0.0, 11.2],
-            "Pred_HGB_mm": [2.8, 16.2, 0.5, 24.1, 7.5, 0.2, 12.6],
-            "Rata2_mm": [2.6, 15.5, 0.4, 25.3, 7.8, 0.1, 11.9],
-            "Status": ["Hujan", "Hujan", "Tidak Hujan", "Hujan", "Hujan", "Tidak Hujan", "Hujan"],
-            "Kategori": ["Hujan Ringan", "Hujan Ringan", "Cerah / Berawan", "Hujan Sedang", "Hujan Ringan", "Cerah / Berawan", "Hujan Ringan"]
+elif page == "Pengolahan Data":
+    heading("04", page, "Pemuatan, pemeriksaan, dan persiapan dataset.")
+    uploaded = st.file_uploader("Unggah dataset CSV", type=["csv"])
+    local = st.selectbox("Atau pilih file lokal", ["Tidak memilih", "data_openmeteo.csv", "data_nasa.csv"])
+    df = None
+    try:
+        if uploaded is not None:
+            df = pd.read_csv(uploaded)
+        elif local != "Tidak memilih":
+            df = read_csv_flexible(local)
+            if df is None: st.warning(f"{local} belum ditemukan.")
+    except Exception as e:
+        st.error(f"File gagal dibaca: {e}")
+    if df is not None:
+        a, b = st.columns(2)
+        a.metric("Jumlah baris", f"{len(df):,}")
+        b.metric("Jumlah kolom", f"{len(df.columns):,}")
+        st.dataframe(df.head(100), use_container_width=True)
+        report = pd.DataFrame({
+            "Kolom": df.columns,
+            "Tipe": [str(x) for x in df.dtypes],
+            "Nilai kosong": [int(x) for x in df.isna().sum()]
         })
-    st.dataframe(df_pred, use_container_width=True, hide_index=True)
+        st.subheader("Pemeriksaan kualitas data")
+        st.dataframe(report, use_container_width=True)
+        st.download_button("Unduh CSV", df.to_csv(index=False).encode("utf-8"),
+                           "dataset_pemeriksaan.csv", "text/csv")
+    else:
+        st.info("Unggah CSV untuk mengaktifkan pemeriksaan dataset.")
+    st.subheader("Tahapan yang direncanakan")
+    st.markdown("1. Memeriksa struktur kolom dan tanggal.\n2. Mengidentifikasi nilai kosong/anomali.\n3. Menyamakan format dan satuan.\n4. Menyiapkan variabel untuk analisis dan pemodelan.")
+    draft("Website awal menyebut Open-Meteo dan NASA POWER, tetapi dataset aktual belum disertakan. Lokasi Dago dan periode 2024 perlu dikonfirmasi dari file data.")
 
-elif menu == "Validasi & Interpretasi":
-    section_header("07", "Validasi Model & Interpretasi Fisis", "Evaluasi performa prediksi secara kronologis (80% data latih, 20% data uji) dan implikasi praktisnya.")
-if os.path.exists("output_evaluasi_model.csv"):
-df_eval = pd.read_csv("output_evaluasi_model.csv")
-else:
-st.caption("Menampilkan metrik evaluasi contoh (dummy) sebelum file output_evaluasi_model.csv diunggah.")
-df_eval = pd.DataFrame({
-"Horizon": ["target_t+1", "target_t+2", "target_t+3", "target_t+4", "target_t+5", "target_t+6", "target_t+7"],
-"RF_MAE": [4.12, 4.85, 5.10, 5.34, 5.48, 5.61, 5.79],
-"RF_RMSE": [7.45, 8.32, 8.76, 9.05, 9.21, 9.40, 9.62],
-"HGB_MAE": [3.98, 4.71, 4.96, 5.22, 5.39, 5.54, 5.70],
-"HGB_RMSE": [7.28, 8.15, 8.60, 8.91, 9.10, 9.29, 9.51],
-"HGB_Akurasi_Hujan_%": [76.4, 73.1, 71.5, 70.2, 69.4, 68.8, 68.0]
-})
-st.dataframe(df_eval, use_container_width=True, hide_index=True)
-st.subheader("Interpretasi Fisis & Keterbatasan")
-st.write(
-"1. Penurunan Akurasi Terhadap Horizon Waktu: Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
-"t+1 menuju t+7 karena sifat atmosfer tropis yang chaotik dan pertumbuhan awan konvektif lokal di cekungan Bandung.\n"
-"2. Relevansi Perencanaan Aktivitas: Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
-"kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
-)
+elif page == "Visualisasi":
+    heading("05", page, "Grafik untuk membantu membaca pola dan karakteristik curah hujan.")
+    uploaded = st.file_uploader("Unggah CSV untuk divisualisasikan", type=["csv"], key="visual_data")
+    if uploaded is not None:
+        try:
+            df = pd.read_csv(uploaded)
+            st.dataframe(df.head(50), use_container_width=True)
+            candidates = [c for c in df.columns if any(x in c.lower() for x in ["rain", "precip", "curah_hujan"])]
+            numeric = df.select_dtypes(include="number").columns.tolist()
+            col = candidates[0] if candidates else (st.selectbox("Pilih kolom numerik", numeric) if numeric else None)
+            if col:
+                vals = pd.to_numeric(df[col], errors="coerce").dropna()
+                st.line_chart(vals.reset_index(drop=True))
+                st.metric(f"Rata-rata {col}", f"{vals.mean():.2f}")
+            else:
+                st.warning("Tidak ada kolom numerik untuk dibuat grafik.")
+        except Exception as e:
+            st.error(f"CSV tidak dapat divisualisasikan: {e}")
+    else:
+        st.info("Grafik aktual akan muncul setelah dataset diunggah.")
+        dummy = pd.DataFrame({"Curah hujan contoh (mm)": [4, 12, 0, 24, 8, 42, 16]},
+                             index=["H1", "H2", "H3", "H4", "H5", "H6", "H7"])
+        st.caption("Ilustrasi layout memakai angka dummy, bukan data penelitian.")
+        st.line_chart(dummy)
+    st.markdown("**Visualisasi yang direncanakan:** deret waktu, distribusi intensitas hujan, perbandingan parameter atmosfer, dan perbandingan prediksi dengan data aktual.")
 
-elif menu == "GUI":
-section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
-st.link_button("Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary")
-st.subheader("Ringkasan Parameter Atmosfer Bandung")
-sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
-if sumber_gui in ["Data Observasi Open-Meteo", "Data Observasi NASA POWER"]:
-f_csv = "data_openmeteo.csv" if "Open-Meteo" in sumber_gui else "data_nasa.csv"
-if os.path.exists(f_csv):
-    dfg = baca_csv_pintar(f_csv)
-ks = [c for c in dfg.columns if any(k in c.lower() for k in ["temp", "t2m"])][0]
-kl = [c for c in dfg.columns if any(k in c.lower() for k in ["humid", "rh2m"])][0]
-kh = [c for c in dfg.columns if any(k in c.lower() for k in ["precip", "rain", "prectot"])][0]
-suhu_c = round(float(pd.to_numeric(dfg[ks], errors="coerce").mean()), 1)
-kelembapan = round(float(pd.to_numeric(dfg[kl], errors="coerce").mean()), 1)
-hv = pd.to_numeric(dfg[kh], errors="coerce")
-hujan_mm = round(float(hv[hv > 0].mean()), 1)
-else:
-suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
-else:
-c1, c2, c3 = st.columns(3)
-suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
-kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
-hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
-titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
-m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
-m3.metric("Titik Embun", f"{titik_embun} °C")
-m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
-st.subheader("Fitur Utama RainPlan Bandung")
-st.markdown(
-"- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n"
-"- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna."
-)
-st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
-g1, g2 = st.columns(2)
-with g1:
-st.markdown("Desain Antarmuka (Mockup)")
-for ext in ["png", "jpg", "jpeg"]:
-if os.path.exists(f"mockup_gui.{ext}"):
-st.image(f"mockup_gui.{ext}", use_container_width=True)
-break
-else:
-st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
-with g2:
-st.markdown("Tampilan Hasil Akhir (Screenshot)")
-for ext in ["png", "jpg", "jpeg"]:
-if os.path.exists(f"hasil_gui.{ext}"):
-st.image(f"hasil_gui.{ext}", use_container_width=True)
-break
-else:
-st.info("Placeholder Dummy: Unggah hasil_gui.png atau hasil_gui.jpg ke GitHub untuk menampilkan screenshot aplikasi.")
+elif page == "Machine Learning":
+    heading("06", page, "Pendekatan pemodelan yang disebut pada website awal.")
+    c1, c2 = st.columns(2)
+    with c1:
+        with st.container(border=True):
+            st.markdown("**Random Forest Regressor**")
+            st.caption("Ensemble pohon keputusan untuk memprediksi nilai numerik.")
+    with c2:
+        with st.container(border=True):
+            st.markdown("**HistGradientBoosting Regressor**")
+            st.caption("Metode boosting untuk memprediksi nilai numerik.")
+    for n, title, desc in [
+        ("01", "Persiapan data", "Menentukan variabel masukan dan target."),
+        ("02", "Pembagian data", "Memisahkan data latih dan data uji secara kronologis."),
+        ("03", "Pelatihan", "Melatih model dengan data latih."),
+        ("04", "Prediksi", "Menghasilkan estimasi pada data uji atau periode mendatang."),
+        ("05", "Evaluasi", "Mengukur kesalahan prediksi.")
+    ]:
+        with st.container(border=True):
+            st.markdown(f"**{n} · {title}**")
+            st.caption(desc)
+    code_panel("model_ml.py")
+    draft("Implementasi model belum diverifikasi karena model_ml.py belum diterima. Jangan mencantumkan skor performa atau prediksi seolah-olah hasil aktual sebelum pengujian tersedia.")
+
+elif page == "Validasi & Interpretasi":
+    heading("07", page, "Pemeriksaan kualitas data, proses, dan hasil model.")
+    for title, desc in [
+        ("Validasi data", "Memeriksa format tanggal, satuan, nilai kosong, dan rentang data."),
+        ("Validasi proses", "Memastikan tahapan pra-pemrosesan konsisten."),
+        ("Validasi model", "Membandingkan prediksi dengan nilai aktual pada data uji."),
+        ("Validasi keluaran", "Memeriksa kesesuaian tabel, grafik, dan GUI.")
+    ]:
+        with st.container(border=True):
+            st.markdown(f"**{title}**")
+            st.caption(desc)
+    st.subheader("Metrik regresi")
+    st.latex(r"MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|")
+    st.latex(r"RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}")
+    st.warning("Nilai MAE/RMSE dan kesimpulan performa belum tersedia karena hasil pengujian model belum diterima.")
+    st.write("Interpretasi akhir perlu menghubungkan pola curah hujan, parameter atmosfer, keluaran model, periode data, dan keterbatasan dataset.")
+
+elif page == "GUI":
+    heading("08", page, "Mockup awal aplikasi pemantauan curah hujan.")
+    draft("Ini prototipe tampilan dengan data dummy untuk backup desain. Bukan screenshot atau implementasi final aplikasi teman kelompok.")
+    st.markdown("### Rainfall Monitoring · Dago")
+    st.caption("PROTOTIPE ANTARMUKA — DATA DUMMY")
+    cols = st.columns(4)
+    for c, label, value in zip(cols,
+        ["Curah hujan", "Suhu udara", "Kelembapan", "Kategori"],
+        ["12.4 mm", "24.5 °C", "80%", "Ringan"]):
+        c.metric(label, value, "Contoh")
+    left, right = st.columns([1.5, 1])
+    with left:
+        with st.container(border=True):
+            st.markdown("**Tren curah hujan (contoh)**")
+            demo = pd.DataFrame({"Curah hujan (mm)": [4, 12, 0, 24, 8, 42, 16]},
+                                index=["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"])
+            st.line_chart(demo)
+    with right:
+        with st.container(border=True):
+            st.markdown("**Input parameter demo**")
+            temp = st.number_input("Suhu (°C)", value=24.5, step=0.5)
+            humidity = st.slider("Kelembapan relatif (%)", 0, 100, 80)
+            pressure = st.number_input("Tekanan (hPa)", value=1010.0, step=1.0)
+            rain = st.number_input("Curah hujan (mm)", min_value=0.0, value=12.4, step=0.1)
+            st.write("Kategori contoh:", classify_rainfall(rain))
+    st.caption(f"Input demo: suhu {temp:.1f} °C · RH {humidity}% · tekanan {pressure:.1f} hPa.")
+    st.subheader("Komponen GUI yang direncanakan")
+    st.markdown("1. Pemilihan/pemuatan dataset.\n2. Ringkasan statistik meteorologi.\n3. Grafik historis curah hujan.\n4. Panel hasil prediksi/klasifikasi.\n5. Kategori dan interpretasi hasil.")
+    st.info("Menunggu kode GUI desktop, flowchart final, dan screenshot aplikasi dari anggota kelompok.")
+
+st.markdown("---")
+st.caption("Rainfall Data Analyzer · Kelompok B07 | Dokumentasi pengembangan; bagian bertanda draft masih sementara.")
