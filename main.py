@@ -326,11 +326,11 @@ st.subheader("Fitur Utama RainPlan Bandung")
 st.markdown("- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n""- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna.")
 st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
 g1, g2 = st.columns(2)
-    with g1:
-        st.markdown("**Desain Antarmuka (Mockup)**")
-        img_m = next((f"mockup_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"mockup_gui.{e}")), None)
-        st.image(img_m, use_container_width=True) if img_m else st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
-    with g2:
-        st.markdown("**Tampilan Hasil Akhir (Screenshot)**")
-        img_h = next((f"hasil_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"hasil_gui.{e}")), None)
-        st.image(img_h, use_container_width=True) if img_h else st.info("Placeholder Dummy: Unggah hasil_gui.png atau hasil_gui.jpg ke GitHub untuk menampilkan screenshot aplikasi.")
+with g1:
+    st.markdown("**Desain Antarmuka (Mockup)**")
+    img_m = next((f"mockup_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"mockup_gui.{e}")), None)
+    st.image(img_m, use_container_width=True) if img_m else st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
+with g2:
+    st.markdown("**Tampilan Hasil Akhir (Screenshot)**")
+    img_h = next((f"hasil_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"hasil_gui.{e}")), None)
+    st.image(img_h, use_container_width=True) if img_h else st.info("Placeholder Dummy: Unggah hasil_gui.png atau hasil_gui.jpg ke GitHub untuk menampilkan screenshot aplikasi.")
