@@ -323,24 +323,21 @@ if os.path.exists(f_csv):
     hujan_mm = round(float(hv[hv > 0].mean()), 1)
     else:
         suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
-    else:
-        c1, c2, c3 = st.columns(3)
-        suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
-        kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
-        hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
-        titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
-        m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
-        m3.metric("Titik Embun", f"{titik_embun} °C")
-        m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
-        st.subheader("Fitur Utama RainPlan Bandung")
-        st.markdown(
-        "- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n"
-        "- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna."
-        )
-        st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
-        g1, g2 = st.columns(2)
+else:
+c1, c2, c3 = st.columns(3)
+suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
+kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
+hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
+titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
+m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
+m3.metric("Titik Embun", f"{titik_embun} °C")
+m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
+st.subheader("Fitur Utama RainPlan Bandung")
+st.markdown("- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n""- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna.")
+st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
+g1, g2 = st.columns(2)
 with g1:
     st.markdown("Desain Antarmuka (Mockup)")
 for ext in ["png", "jpg", "jpeg"]:
