@@ -298,60 +298,59 @@ if os.path.exists("output_evaluasi_model.csv"):
         "HGB_Akurasi_Hujan_%": [76.4, 73.1, 71.5, 70.2, 69.4, 68.8, 68.0]
     })
     st.dataframe(df_eval, use_container_width=True, hide_index=True)
-st.subheader("Interpretasi Fisis & Keterbatasan")
-st.write(
-"1. Penurunan Akurasi Terhadap Horizon Waktu: Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
-"t+1 menuju t+7 karena sifat atmosfer tropis yang chaotik dan pertumbuhan awan konvektif lokal di cekungan Bandung.\n"
-"2. Relevansi Perencanaan Aktivitas: Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
-"kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
-)
-
+    st.subheader("Interpretasi Fisis & Keterbatasan")
+    st.write(
+    "1. Penurunan Akurasi Terhadap Horizon Waktu: Galat prediksi (MAE dan RMSE) meningkat secara bertahap dari "
+    "t+1 menuju t+7 karena sifat atmosfer tropis yang chaotik dan pertumbuhan awan konvektif lokal di cekungan Bandung.\n"
+    "2. Relevansi Perencanaan Aktivitas: Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
+    "kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
+    )
 elif menu == "GUI":
-section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
-st.link_button("Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary")
-st.subheader("Ringkasan Parameter Atmosfer Bandung")
-sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
+    section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
+    st.link_button("Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary")
+    st.subheader("Ringkasan Parameter Atmosfer Bandung")
+    sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
 if sumber_gui in ["Data Observasi Open-Meteo", "Data Observasi NASA POWER"]:
-f_csv = "data_openmeteo.csv" if "Open-Meteo" in sumber_gui else "data_nasa.csv"
+    f_csv = "data_openmeteo.csv" if "Open-Meteo" in sumber_gui else "data_nasa.csv"
 if os.path.exists(f_csv):
     dfg = baca_csv_pintar(f_csv)
-ks = [c for c in dfg.columns if any(k in c.lower() for k in ["temp", "t2m"])][0]
-kl = [c for c in dfg.columns if any(k in c.lower() for k in ["humid", "rh2m"])][0]
-kh = [c for c in dfg.columns if any(k in c.lower() for k in ["precip", "rain", "prectot"])][0]
-suhu_c = round(float(pd.to_numeric(dfg[ks], errors="coerce").mean()), 1)
-kelembapan = round(float(pd.to_numeric(dfg[kl], errors="coerce").mean()), 1)
-hv = pd.to_numeric(dfg[kh], errors="coerce")
-hujan_mm = round(float(hv[hv > 0].mean()), 1)
-else:
-suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
-else:
-c1, c2, c3 = st.columns(3)
-suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
-kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
-hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
-titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
-m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
-m3.metric("Titik Embun", f"{titik_embun} °C")
-m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
-st.subheader("Fitur Utama RainPlan Bandung")
-st.markdown(
-"- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n"
-"- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna."
-)
-st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
-g1, g2 = st.columns(2)
+    ks = [c for c in dfg.columns if any(k in c.lower() for k in ["temp", "t2m"])][0]
+    kl = [c for c in dfg.columns if any(k in c.lower() for k in ["humid", "rh2m"])][0]
+    kh = [c for c in dfg.columns if any(k in c.lower() for k in ["precip", "rain", "prectot"])][0]
+    suhu_c = round(float(pd.to_numeric(dfg[ks], errors="coerce").mean()), 1)
+    kelembapan = round(float(pd.to_numeric(dfg[kl], errors="coerce").mean()), 1)
+    hv = pd.to_numeric(dfg[kh], errors="coerce")
+    hujan_mm = round(float(hv[hv > 0].mean()), 1)
+    else:
+        suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
+    else:
+        c1, c2, c3 = st.columns(3)
+        suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
+        kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
+        hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
+        titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
+        m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
+        m3.metric("Titik Embun", f"{titik_embun} °C")
+        m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
+        st.subheader("Fitur Utama RainPlan Bandung")
+        st.markdown(
+        "- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n"
+        "- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna."
+        )
+        st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
+        g1, g2 = st.columns(2)
 with g1:
-st.markdown("Desain Antarmuka (Mockup)")
+    st.markdown("Desain Antarmuka (Mockup)")
 for ext in ["png", "jpg", "jpeg"]:
 if os.path.exists(f"mockup_gui.{ext}"):
-st.image(f"mockup_gui.{ext}", use_container_width=True)
+    st.image(f"mockup_gui.{ext}", use_container_width=True)
 break
 else:
-st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
+    st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
 with g2:
-st.markdown("Tampilan Hasil Akhir (Screenshot)")
+    st.markdown("Tampilan Hasil Akhir (Screenshot)")
 for ext in ["png", "jpg", "jpeg"]:
 if os.path.exists(f"hasil_gui.{ext}"):
 st.image(f"hasil_gui.{ext}", use_container_width=True)
