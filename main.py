@@ -310,17 +310,12 @@ elif menu == "GUI":
     st.link_button("Buka Aplikasi RainPlan Bandung", "deplexo.com", type="primary")
     st.subheader("Ringkasan Parameter Atmosfer Bandung")
     sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
-if sumber_gui in ["Data Observasi Open-Meteo", "Data Observasi NASA POWER"]:
-    f_csv = "data_openmeteo.csv" if "Open-Meteo" in sumber_gui else "data_nasa.csv"
-if os.path.exists(f_csv):
-    dfg = baca_csv_pintar(f_csv)
-    ks = [c for c in dfg.columns if any(k in c.lower() for k in ["temp", "t2m"])][0]
-    kl = [c for c in dfg.columns if any(k in c.lower() for k in ["humid", "rh2m"])][0]
-    kh = [c for c in dfg.columns if any(k in c.lower() for k in ["precip", "rain", "prectot"])][0]
-    suhu_c = round(float(pd.to_numeric(dfg[ks], errors="coerce").mean()), 1)
-    kelembapan = round(float(pd.to_numeric(dfg[kl], errors="coerce").mean()), 1)
-    hv = pd.to_numeric(dfg[kh], errors="coerce")
-    hujan_mm = round(float(hv[hv > 0].mean()), 1)
+    suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
+    if sumber_gui == "Simulasi Manual":
+        c1, c2, c3 = st.columns(3)
+        suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
+        kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
+        hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
     else:
         suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
 else:
