@@ -285,7 +285,6 @@ elif menu == "Machine Learning":
             "Kategori": ["Hujan Ringan", "Hujan Ringan", "Cerah / Berawan", "Hujan Sedang", "Hujan Ringan", "Cerah / Berawan", "Hujan Ringan"]
         })
     st.dataframe(df_pred, use_container_width=True, hide_index=True)
-
 elif menu == "Validasi & Interpretasi":
     section_header("07", "Validasi Model & Interpretasi Fisis", "Evaluasi performa prediksi secara kronologis (80% data latih, 20% data uji) dan implikasi praktisnya.")
 if os.path.exists("output_evaluasi_model.csv"):
