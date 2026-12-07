@@ -285,9 +285,9 @@ elif menu == "Machine Learning":
             "Kategori": ["Hujan Ringan", "Hujan Ringan", "Cerah / Berawan", "Hujan Sedang", "Hujan Ringan", "Cerah / Berawan", "Hujan Ringan"]
         })
     st.dataframe(df_pred, use_container_width=True, hide_index=True)
+    
 elif menu == "Validasi & Interpretasi":
     section_header("07", "Validasi Model & Interpretasi Fisis", "Evaluasi performa prediksi secara kronologis (80% data latih, 20% data uji) dan implikasi praktisnya.")
-if os.path.exists("output_evaluasi_model.csv"):
     df_eval = pd.read_csv("output_evaluasi_model.csv") if os.path.exists("output_evaluasi_model.csv") else pd.DataFrame({
         "Horizon": ["target_t+1", "target_t+2", "target_t+3", "target_t+4", "target_t+5", "target_t+6", "target_t+7"],
         "RF_MAE": [4.12, 4.85, 5.10, 5.34, 5.48, 5.61, 5.79],
@@ -305,6 +305,7 @@ if os.path.exists("output_evaluasi_model.csv"):
         "2. **Relevansi Perencanaan Aktivitas:** Klasifikasi biner pada ambang >= 1.0 mm/hari efektif membedakan hari "
         "kondusif dan hari berpotensi hujan sehingga dapat dijadikan rujukan penjadwalan aktivitas di aplikasi RainPlan Bandung."
     )
+    
 elif menu == "GUI":
     section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
     st.link_button("Buka Aplikasi RainPlan Bandung", "https://deplexo.com", type="primary")
