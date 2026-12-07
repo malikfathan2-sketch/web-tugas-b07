@@ -289,7 +289,7 @@ elif menu == "Machine Learning":
 elif menu == "Validasi & Interpretasi":
     section_header("07", "Validasi Model & Interpretasi Fisis", "Evaluasi performa prediksi secara kronologis (80% data latih, 20% data uji) dan implikasi praktisnya.")
 if os.path.exists("output_evaluasi_model.csv"):
-df_eval = pd.read_csv("output_evaluasi_model.csv")
+    df_eval = pd.read_csv("output_evaluasi_model.csv")
 else:
 st.caption("Menampilkan metrik evaluasi contoh (dummy) sebelum file output_evaluasi_model.csv diunggah.")
 df_eval = pd.DataFrame({
