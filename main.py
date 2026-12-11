@@ -377,7 +377,7 @@ elif menu == "Arsip & Google Drive":
     )
 
     st.link_button("Buka Folder Lengkap Google Drive Kelompok B07", "https://drive.google.com/drive/folders/1Q-tUy2WkQi4Zi1Li5a0kgsxhcJfLcKIj", type="primary")
-    st.caption("Catatan: Ganti tautan di atas dengan link share Google Drive kelompok yang sudah diatur aksesnya ke 'Anyone with the link - Viewer'.")
+    st.caption("Catatan: klik tautan diatas.")
 
     st.subheader("Struktur Direktori Arsip Kelompok B07")
     struktur_drive = pd.DataFrame({
