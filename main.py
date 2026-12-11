@@ -458,7 +458,7 @@ elif menu == "Tautan & Repositori":
         with st.container(border=True):
             st.markdown("**3. GitHub Web Laporan (Malik)**")
             st.caption("Repositori dokumentasi ilmiah berbasis Streamlit dan dataset meteorologi B07.")
-            st.link_button("Buka GitHub Web Laporan", "https://github.com", use_container_width=True)
+            st.link_button("Buka GitHub Web Laporan", "https://github.com/malikfathan2-sketch/web-tugas-b07.git", use_container_width=True)
 
     st.markdown("---")
     st.subheader("Arsip Lengkap & Installer Desktop (.EXE)")
