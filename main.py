@@ -185,8 +185,8 @@ elif menu == "Perancangan Algoritma":
     st.subheader("Diagram Alir (Flowchart)")
     def tampilkan_flow(nama_dasar, keterangan, pesan_tunggu):
         for ext in ["pdf"]:
-            if os.path.exists(f"{nama_dasar}.{ext}"):
-                st.image(f"{nama_dasar}.{ext}", caption=keterangan, use_container_width=True)
+            if os.path.exists(f"{dasar_nama}.{ext}"):
+                st.image(f"{dasar_nama}.{ext}", caption=keterangan, use_container_width=True)
                 return
         st.info(pesan_tunggu)
 
