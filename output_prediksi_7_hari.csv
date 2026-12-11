@@ -1,0 +1,8 @@
+Dijalankan_Pada,Base_Date,Horizon,Tanggal_Target,Pred_RF_mm,Pred_HGB_mm,Rata2_mm,Status,Kategori
+2026-12-02 16:53:30,2026-12-02,t+1,2026-12-03,7.32,10.02,8.67,Hujan,Hujan Ringan
+2026-12-02 16:53:33,2026-12-02,t+2,2026-12-04,6.84,8.61,7.72,Hujan,Hujan Ringan
+2026-12-02 16:53:36,2026-12-02,t+3,2026-12-05,7.76,6.6,7.18,Hujan,Hujan Ringan
+2026-12-02 16:53:39,2026-12-02,t+4,2026-12-06,7.5,9.37,8.44,Hujan,Hujan Ringan
+2026-12-02 16:53:41,2026-12-02,t+5,2026-12-07,6.08,6.82,6.45,Hujan,Hujan Ringan
+2026-12-02 16:53:44,2026-12-02,t+6,2026-12-08,6.32,9.15,7.73,Hujan,Hujan Ringan
+2026-12-02 16:53:47,2026-12-02,t+7,2026-12-09,6.97,7.45,7.21,Hujan,Hujan Ringan
