@@ -452,9 +452,7 @@ elif menu == "Tautan & Repositori":
         with st.container(border=True):
             st.markdown("**2. GitHub Aplikasi & Model (Najya)**")
             st.caption("Repositori pengembangan antarmuka GUI, Electron desktop, dan integrasi backend ML.")
-            st.link_button("Buka GitHub Aplikasi GUI", "https://github.com/jyanaelvana0408/Monitoring-Hujan-Bandung
-
-", use_container_width=True)
+            st.link_button("Buka GitHub Aplikasi GUI", "https://github.com/jyanaelvana0408/Monitoring-Hujan-Bandung", use_container_width=True)
 
     with c3:
         with st.container(border=True):
