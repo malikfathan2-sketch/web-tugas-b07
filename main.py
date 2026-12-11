@@ -126,7 +126,7 @@ with st.sidebar:
             "Machine Learning",
             "Validasi & Interpretasi",
             "GUI",
-            "Arsip & Google Drive"
+            "Tautan & Repositori"
         ]
     )
     st.markdown("---")
@@ -430,6 +430,62 @@ elif menu == "Arsip & Google Drive":
             "Sprite 4 karakter anggota kelompok dengan 4 variasi cuaca (Normal, Jas Hujan, Payung, Syal)",
             "Kode lengkap Backend (app.py, train_model.py, .joblib), Electron (main.js), dan GUI (web_cuaca.py, index.html, script.js)",
             "Buku panduan penggunaan aplikasi (Guide Book — dalam tahap penyusunan akhir)"
+        ]
+    })
+    st.dataframe(struktur_drive, use_container_width=True, hide_index=True)
+
+elif menu == "Tautan & Repositori":
+    section_header("09", "Tautan Aplikasi & Repositori Proyek", "Akses langsung aplikasi RainPlan Bandung, repositori kode sumber, dan arsip lengkap Google Drive Kelompok B07.")
+    st.write(
+        "Halaman ini merangkum seluruh tautan utama proyek **RainPlan Bandung** agar dosen pengampu maupun penguji "
+        "dapat mengakses aplikasi, meninjau kode sumber, serta mengunduh aset lengkap secara langsung."
+    )
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        with st.container(border=True):
+            st.markdown("**1. Aplikasi Utama (RainPlan Bandung)**")
+            st.caption("Versi Web Interaktif yang dapat langsung dijalankan di browser tanpa instalasi.")
+            st.link_button("Buka Aplikasi RainPlan Bandung", "https://monitoring-hujan-bandung.de.deplexo.com/", type="primary", use_container_width=True)
+
+    with c2:
+        with st.container(border=True):
+            st.markdown("**2. GitHub Aplikasi & Model (Najya)**")
+            st.caption("Repositori pengembangan antarmuka GUI, Electron desktop, dan integrasi backend ML.")
+            st.link_button("Buka GitHub Aplikasi GUI", "https://github.com/jyanaelvana0408/Monitoring-Hujan-Bandung
+
+", use_container_width=True)
+
+    with c3:
+        with st.container(border=True):
+            st.markdown("**3. GitHub Web Laporan (Malik)**")
+            st.caption("Repositori dokumentasi ilmiah berbasis Streamlit dan dataset meteorologi B07.")
+            st.link_button("Buka GitHub Web Laporan", "https://github.com", use_container_width=True)
+
+    st.markdown("---")
+    st.subheader("Arsip Lengkap & Installer Desktop (.EXE)")
+    st.write(
+        "Seluruh berkas mentah (sketsa perencanaan, aset 4 karakter cuaca, kode sumber lengkap, buku panduan, "
+        "serta installer aplikasi desktop Windows **RainPlan-Setup-1.0.0.exe**) tersimpan dalam folder Google Drive berikut:"
+    )
+    st.link_button("Buka Folder Google Drive Kelompok B07", "https://drive.google.com/drive/folders/1Q-tUy2WkQi4Zi1Li5a0kgsxhcJfLcKIj", use_container_width=True)
+
+    struktur_drive = pd.DataFrame({
+        "Folder Arsip": [
+            "01_Perencanaan",
+            "02_Mockup",
+            "03_Hasil_GUI",
+            "04_Aset_Karakter",
+            "05_Kode_Program",
+            "06_Penjelasan(Guide book)"
+        ],
+        "Keterangan Isi": [
+            "Referensi desain, sketsa karakter, dan sketsa kasar tata letak menu",
+            "Rancangan antarmuka resolusi tinggi (Loading, Cuaca & Kegiatan, PopUp, Peta Lokasi)",
+            "Screenshot aplikasi berjalan serta file installer desktop RainPlan-Setup-1.0.0.exe",
+            "Variasi sprite 4 karakter anggota kelompok (Normal, Jas Hujan, Payung, Syal)",
+            "Kode sumber Backend (app.py, train_model.py, .joblib), Electron (main.js), dan GUI (web_cuaca.py)",
+            "Dokumen buku panduan penggunaan aplikasi RainPlan Bandung"
         ]
     })
     st.dataframe(struktur_drive, use_container_width=True, hide_index=True)
