@@ -341,6 +341,9 @@ elif menu == "GUI":
         "- **Sistem Karakter Adaptif Cuaca:** 4 karakter anggota kelompok dengan 4 kondisi pakaian otomatis (Normal, Jas Hujan, Payung, dan Syal) sesuai intensitas hujan Bandung."
     )
 
+    import zipfile
+    import io
+
     def galeri_gambar(daftar_file, daftar_caption, info_kosong):
         ada = False
         cols = st.columns(len(daftar_file))
@@ -358,30 +361,46 @@ elif menu == "GUI":
         "03. Hasil Akhir GUI",
         "04. Aset Karakter Cuaca"
     ])
+
     with t_plan:
         galeri_gambar(
-            ["sketsa_menu.png", "sketsa_cuaca.png", "sketsa_peta.png"],
+            ["Sketsa_Kasar_Menu.jpg", "Sketsa_Kasar_Menu1_Cuaca&kegiatan.jpg", "Sketsa_Kasar_Menu2_Petalokasi.jpg"],
             ["Sketsa Kasar Menu Utama", "Sketsa Menu Cuaca & Kegiatan", "Sketsa Menu Peta Lokasi"],
-            "Unggah sketsa dari folder 01_Perencanaan dengan nama: sketsa_menu.png, sketsa_cuaca.png, dan sketsa_peta.png."
+            "File sketsa belum ditemukan."
         )
+
     with t_mock:
         galeri_gambar(
-            ["mockup_loading.png", "mockup_cuaca.png", "mockup_peta.png"],
+            ["01_LoadingScreen_Mockup.png", "02_Cuaca&Kegiatan_Bagian_Atas.png", "03_PetaLokasi_Bagian_Atas.png"],
             ["Mockup Loading Screen", "Mockup Cuaca & Kegiatan", "Mockup Peta Lokasi"],
-            "Unggah mockup dari folder 02_Mockup dengan nama: mockup_loading.png, mockup_cuaca.png, dan mockup_peta.png."
+            "File mockup belum ditemukan."
         )
+
     with t_hasil:
         galeri_gambar(
-            ["hasil_loading.png", "hasil_cuaca.png", "hasil_peta.png"],
+            ["01_LoadingScreen.png", "02_Cuaca&Kegiatan_BagianAtas.png", "03_PetaLokasi_BagianAtas.png"],
             ["Hasil Loading Screen", "Hasil Cuaca & Kegiatan", "Hasil Peta Lokasi Bandung"],
-            "Unggah screenshot dari folder 03_Hasil_GUI dengan nama: hasil_loading.png, hasil_cuaca.png, dan hasil_peta.png."
+            "File screenshot hasil GUI belum ditemukan."
         )
+
     with t_kar:
-        galeri_gambar(
-            ["karakter1.png", "karakter2.png", "karakter3.png", "karakter4.png"],
-            ["Karakter 1 (Citra)", "Karakter 2 (Malik)", "Karakter 3 (Farrel)", "Karakter 4 (Najya)"],
-            "Unggah 4 gambar perwakilan karakter dari folder 04_Aset_Karakter dengan nama: karakter1.png s.d. karakter4.png."
-        )
+        zip_karakter = [
+            ("Karakter1-20261211T093548Z-1-001.zip", "Karakter 1 (Citra)"),
+            ("Karakter2-20261211T093610Z-1-001.zip", "Karakter 2 (Malik)"),
+            ("Karakter3-20261211T093631Z-1-001.zip", "Karakter 3 (Farrel)"),
+            ("Karakter4-20261211T093651Z-1-001.zip", "Karakter 4 (Najya)")
+        ]
+        cols_k = st.columns(4)
+        for col, (nama_zip, label_k) in zip(cols_k, zip_karakter):
+            with col:
+                if os.path.exists(nama_zip):
+                    with zipfile.ZipFile(nama_zip, "r") as z:
+                        imgs = sorted([f for f in z.namelist() if f.lower().endswith((".png", ".jpg", ".jpeg")) and not f.startswith("__MACOSX")])
+                        if imgs:
+                            pilih = next((f for f in imgs if "front" in f.lower() or "stay" in f.lower()), imgs[0])
+                            st.image(io.BytesIO(z.read(pilih)), caption=label_k, use_container_width=True)
+                else:
+                    st.info(f"{label_k} belum ditemukan.")
 
 elif menu == "Arsip & Google Drive":
     section_header("09", "Arsip Lengkap & Google Drive", "Repositori eksternal berisi seluruh aset mentah, sketsa, aset karakter, kode sumber, dan installer aplikasi desktop RainPlan Bandung.")
