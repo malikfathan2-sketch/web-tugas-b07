@@ -183,7 +183,6 @@ elif menu == "Perancangan Algoritma":
             st.caption(desk_t)
 
     st.subheader("Diagram Alir (Flowchart)")
-
 def tampilkan_flow(nama_dasar, keterangan, pesan_tunggu):
     file_pdf = f"{nama_dasar}.pdf"
 
