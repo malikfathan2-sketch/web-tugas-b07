@@ -385,10 +385,10 @@ elif menu == "GUI":
 
     with t_kar:
         zip_karakter = [
-            ("Karakter1-20261211T093548Z-1-001.zip", "Karakter 1 (Citra)"),
-            ("Karakter2-20261211T093610Z-1-001.zip", "Karakter 2 (Malik)"),
+            ("Karakter1-20261211T093548Z-1-001.zip", "Karakter 1 (Najya)"),
+            ("Karakter2-20261211T093610Z-1-001.zip", "Karakter 2 (Citra)"),
             ("Karakter3-20261211T093631Z-1-001.zip", "Karakter 3 (Farrel)"),
-            ("Karakter4-20261211T093651Z-1-001.zip", "Karakter 4 (Najya)")
+            ("Karakter4-20261211T093651Z-1-001.zip", "Karakter 4 (Malik)")
         ]
         cols_k = st.columns(4)
         for col, (nama_zip, label_k) in zip(cols_k, zip_karakter):
