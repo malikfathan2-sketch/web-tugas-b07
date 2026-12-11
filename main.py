@@ -168,10 +168,10 @@ if menu == "Perumusan Fisika":
     st.dataframe(tabel_bmkg, use_container_width=True, hide_index=True)
 
 elif menu == "Perancangan Algoritma":
-    section_header("02", "Perancangan Algoritma & Arsitektur Sistem", "Alur logika pemrosesan data meteorologi hingga integrasi rekomendasi aktivitas pada RainPlan Bandung.")
+    section_header("02", "Perancangan Algoritma & Arsitektur Sistem", "Alur logika pemodelan Machine Learning, antarmuka pengguna, dan integrasi sistem RainPlan Bandung.")
     tahapan = [
         ("Tahap 1 — Akuisisi Data Multi-Sumber", "Mengambil deret waktu harian Bandung sejak 1 Januari 2020 melalui Open-Meteo Archive API dan menggabungkannya dengan dataset satelit NASA POWER berdasarkan tanggal (YYYY-MM-DD)."),
-        ("Tahap 2 — Pembersihan & Normalisasi", "Menghapus kode galat sensor (-900), memfilter nilai tidak fisis (RH di luar 0–100%, tekanan ekstrem), serta mengisi kekosongan data menggunakan interpolasi linear."),
+        ("Tahap 2 — Pembersihan & Normalisasi", "Menghapus kode galat sensor (-900), memfilter nilai tidak fisis (RH di luar 0-100%, tekanan ekstrem), serta mengisi kekosongan data menggunakan interpolasi linear."),
         ("Tahap 3 — Rekayasa Fitur (Feature Engineering)", "Membentuk fitur periodik musiman (sin/cos Day-of-Year), fitur jeda waktu (lag 1, 2, 3, 7, 14 hari), dan statistik bergerak (rolling mean, max, sum)."),
         ("Tahap 4 — Pelatihan Model Ensemble", "Melatih Random Forest Regressor dan HistGradientBoosting Regressor pada skala logaritmik log1p(P) untuk memprediksi curah hujan 7 hari ke depan (t+1 s.d. t+7)."),
         ("Tahap 5 — Integrasi Aplikasi RainPlan Bandung", "Menyajikan hasil prediksi curah hujan harian ke dalam antarmuka perencanaan jadwal kegiatan, kalender cuaca, dan peta interaktif Kota Bandung.")
@@ -182,42 +182,53 @@ elif menu == "Perancangan Algoritma":
             st.caption(desk_t)
 
     st.subheader("Diagram Alir (Flowchart)")
-    tab_f1, tab_f2 = st.tabs(["Flowchart Pemodelan Machine Learning", "Flowchart Aplikasi RainPlan Bandung"])
+    def tampilkan_flow(nama_dasar, keterangan, pesan_tunggu):
+        for ext in ["jpg", "jpeg", "png"]:
+            if os.path.exists(f"{nama_dasar}.{ext}"):
+                st.image(f"{nama_dasar}.{ext}", caption=keterangan, use_container_width=True)
+                return
+        st.info(pesan_tunggu)
+
+    tab_f1, tab_f2, tab_f3 = st.tabs([
+        "1. Flowchart Machine Learning",
+        "2. Flowchart Aplikasi GUI",
+        "3. Flowchart Gabungan (ML & GUI)"
+    ])
     with tab_f1:
-        for ext in ["jpg", "jpeg", "png"]:
-            if os.path.exists(f"flowchart_ml.{ext}"):
-                st.image(f"flowchart_ml.{ext}", caption="Diagram Alir Pipeline Machine Learning — Kelompok B07", use_container_width=True)
-                break
-        else:
-            st.info("File flowchart_ml.jpg belum ditemukan di repositori.")
+        tampilkan_flow("flowchart_ml", "Diagram Alir Pipeline Machine Learning — Kelompok B07", "Menunggu unggahan file flowchart_ml.jpg di GitHub.")
     with tab_f2:
-        for ext in ["jpg", "jpeg", "png"]:
-            if os.path.exists(f"flowchart_gui.{ext}"):
-                st.image(f"flowchart_gui.{ext}", caption="Diagram Alir Antarmuka RainPlan Bandung — Kelompok B07", use_container_width=True)
-                break
-        else:
-            st.warning("Placeholder: Menunggu unggahan diagram alir GUI (flowchart_gui.jpg) dari tim.")
+        tampilkan_flow("flowchart_gui", "Diagram Alir Antarmuka RainPlan Bandung — Kelompok B07", "Menunggu kiriman file flowchart_gui.jpg dari tim GUI.")
+    with tab_f3:
+        tampilkan_flow("flowchart_gabungan", "Diagram Alir Integrasi Sistem ML & GUI RainPlan Bandung — Kelompok B07", "Menunggu unggahan file flowchart_gabungan.jpg di GitHub.")
 
 elif menu == "Implementasi Python":
-    section_header("03", "Implementasi Kode Python", "Kode sumber lengkap modul Machine Learning (model_ml.py) dan antarmuka pengguna (app_gui.py).")
-    tab_c1, tab_c2 = st.tabs(["Modul Machine Learning (model_ml.py)", "Modul Antarmuka GUI (app_gui.py)"])
+    section_header("03", "Implementasi Kode Python", "Kode sumber lengkap modul Machine Learning, Backend API, dan Antarmuka Aplikasi RainPlan Bandung.")
+    tab_c1, tab_c2, tab_c3 = st.tabs(["1. Pipeline ML (model_ml.py)", "2. Backend API (app.py)", "3. Aplikasi GUI (web_cuaca.py)"])
     with tab_c1:
         if os.path.exists("model_ml.py"):
             with open("model_ml.py", "r", encoding="utf-8") as f:
                 kode_ml = f.read()
-            st.download_button("Unduh Kode model_ml.py", data=kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
+            st.download_button("Unduh model_ml.py", data=kode_ml, file_name="model_ml_b07.py", mime="text/x-python")
             st.code(kode_ml, language="python")
         else:
             st.warning("File model_ml.py belum ditemukan di repositori.")
     with tab_c2:
-        if os.path.exists("app_gui.py"):
-            with open("app_gui.py", "r", encoding="utf-8") as f:
+        if os.path.exists("app.py"):
+            with open("app.py", "r", encoding="utf-8") as f:
+                kode_be = f.read()
+            st.download_button("Unduh Backend app.py", data=kode_be, file_name="backend_app_b07.py", mime="text/x-python")
+            st.code(kode_be, language="python")
+        else:
+            st.info("Unggah file Backend/app.py dari Google Drive ke GitHub untuk menampilkan kode server prediksi.")
+    with tab_c3:
+        if os.path.exists("web_cuaca.py"):
+            with open("web_cuaca.py", "r", encoding="utf-8") as f:
                 kode_gui = f.read()
-            st.caption("Menampilkan kode sumber asli aplikasi GUI kelompok.")
+            st.caption("Menampilkan kode sumber asli aplikasi RainPlan Bandung.")
         else:
             kode_gui = KODE_GUI_DUMMY
-            st.info("Catatan: Menampilkan kerangka kode GUI sementara (dummy) sebelum file final diunggah.")
-        st.download_button("Unduh Kode app_gui.py", data=kode_gui, file_name="app_gui_b07.py", mime="text/x-python")
+            st.info("Catatan: Menampilkan kerangka kode sementara sebelum file web_cuaca.py diunggah ke GitHub.")
+        st.download_button("Unduh web_cuaca.py", data=kode_gui, file_name="web_cuaca_b07.py", mime="text/x-python")
         st.code(kode_gui, language="python")
 
 elif menu == "Pengolahan Data":
@@ -307,41 +318,51 @@ elif menu == "Validasi & Interpretasi":
     )
     
 elif menu == "GUI":
-    section_header("08", "Antarmuka Aplikasi (RainPlan Bandung)", "Integrasi model prediksi curah hujan dengan aplikasi perencanaan aktivitas interaktif.")
-    st.link_button("Buka Aplikasi RainPlan Bandung", "https://deplexo.com", type="primary")
-    sumber_gui = st.radio("Sumber Parameter:", ["Data Observasi Open-Meteo", "Data Observasi NASA POWER", "Simulasi Manual"], horizontal=True)
-    suhu_c, kelembapan, hujan_mm = 23.8, 84.0, 14.2
-    if sumber_gui in ["Data Observasi Open-Meteo", "Data Observasi NASA POWER"]:
-        f_csv = "data_openmeteo.csv" if "Open-Meteo" in sumber_gui else "data_nasa.csv"
-        if os.path.exists(f_csv):
-            dfg = baca_csv_pintar(f_csv)
-            ks = [c for c in dfg.columns if any(k in c.lower() for k in ["temp", "t2m"])][0]
-            kl = [c for c in dfg.columns if any(k in c.lower() for k in ["humid", "rh2m"])][0]
-            kh = [c for c in dfg.columns if any(k in c.lower() for k in ["precip", "rain", "prectot"])][0]
-            suhu_c = round(float(pd.to_numeric(dfg[ks], errors="coerce").mean()), 1)
-            kelembapan = round(float(pd.to_numeric(dfg[kl], errors="coerce").mean()), 1)
-            hv = pd.to_numeric(dfg[kh], errors="coerce")
-            hujan_mm = round(float(hv[hv > 0].mean()), 1)
-    if sumber_gui == "Simulasi Manual":
-        c1, c2, c3 = st.columns(3)
-        suhu_c = c1.slider("Suhu Udara (°C)", 15.0, 38.0, 23.5, 0.5)
-        kelembapan = c2.slider("Kelembapan Relatif (%)", 30.0, 100.0, 85.0, 1.0)
-        hujan_mm = c3.slider("Curah Hujan (mm/hari)", 0.0, 150.0, 12.0, 0.5)
-    titik_embun = round(suhu_c - ((100 - kelembapan) / 5.0), 1)
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Suhu Rata-rata", f"{suhu_c:.1f} °C")
-    m2.metric("Kelembapan Relatif", f"{kelembapan:.0f} %")
-    m3.metric("Titik Embun", f"{titik_embun} °C")
-    m4.metric("Status BMKG", classify_rainfall(hujan_mm), f"{hujan_mm:.1f} mm")
-    st.subheader("Fitur Utama RainPlan Bandung")
-    st.markdown("- Cuaca & Kegiatan (Quest Journal & Calendar Board): Mencatat rencana aktivitas harian berdasarkan tanggal dan jam, lalu mengecek status prediksi hujan dari model ML.\n""- Peta Bandung & Party Room: Eksplorasi peta interaktif Kota Bandung menggunakan 4 pilihan karakter anggota kelompok dengan fitur pelacakan lokasi pengguna.")
-    st.subheader("Dokumentasi Mockup & Screenshot Aplikasi")
-    g1, g2 = st.columns(2)
-    with g1:
-        st.markdown("**Desain Antarmuka (Mockup)**")
-        img_m = next((f"mockup_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"mockup_gui.{e}")), None)
-        st.image(img_m, use_container_width=True) if img_m else st.info("Placeholder Dummy: Unggah mockup_gui.png atau mockup_gui.jpg ke GitHub untuk menampilkan desain antarmuka.")
-    with g2:
-        st.markdown("**Tampilan Hasil Akhir (Screenshot)**")
-        img_h = next((f"hasil_gui.{e}" for e in ["png", "jpg", "jpeg"] if os.path.exists(f"hasil_gui.{e}")), None)
-        st.image(img_h, use_container_width=True) if img_h else st.info("Placeholder Dummy: Unggah hasil_gui.png atau hasil_gui.jpg ke GitHub untuk menampilkan screenshot aplikasi.")
+    st.subheader("Arsitektur & Tahapan Pengembangan Aplikasi")
+    st.markdown(
+        "- **Platform Deployment:** Tersedia dalam versi Web Interaktif (`https://deplexo.com`) serta aplikasi desktop Windows (`RainPlan-Setup-1.0.0.exe` berbasis Electron).\n"
+        "- **Backend & Model:** Menggunakan Flask/FastAPI (`app.py`) dengan model terlatih `rainfall_model_candidate.joblib` dan jadwal kalender `ramalan-kalender.json`.\n"
+        "- **Sistem Karakter Adaptif Cuaca:** 4 karakter anggota kelompok dengan 4 kondisi pakaian otomatis (Normal, Jas Hujan, Payung, dan Syal) sesuai intensitas hujan Bandung."
+    )
+
+    def galeri_gambar(daftar_file, daftar_caption, info_kosong):
+        ada = False
+        cols = st.columns(len(daftar_file))
+        for col, nama, cap in zip(cols, daftar_file, daftar_caption):
+            with col:
+                if os.path.exists(nama):
+                    st.image(nama, caption=cap, use_container_width=True)
+                    ada = True
+        if not ada:
+            st.info(info_kosong)
+
+    t_plan, t_mock, t_hasil, t_kar = st.tabs([
+        "01. Perencanaan & Sketsa",
+        "02. Desain Mockup",
+        "03. Hasil Akhir GUI",
+        "04. Aset Karakter Cuaca"
+    ])
+    with t_plan:
+        galeri_gambar(
+            ["sketsa_menu.png", "sketsa_cuaca.png", "sketsa_peta.png"],
+            ["Sketsa Kasar Menu Utama", "Sketsa Menu Cuaca & Kegiatan", "Sketsa Menu Peta Lokasi"],
+            "Unggah sketsa dari folder 01_Perencanaan dengan nama: sketsa_menu.png, sketsa_cuaca.png, dan sketsa_peta.png."
+        )
+    with t_mock:
+        galeri_gambar(
+            ["mockup_loading.png", "mockup_cuaca.png", "mockup_peta.png"],
+            ["Mockup Loading Screen", "Mockup Cuaca & Kegiatan", "Mockup Peta Lokasi"],
+            "Unggah mockup dari folder 02_Mockup dengan nama: mockup_loading.png, mockup_cuaca.png, dan mockup_peta.png."
+        )
+    with t_hasil:
+        galeri_gambar(
+            ["hasil_loading.png", "hasil_cuaca.png", "hasil_peta.png"],
+            ["Hasil Loading Screen", "Hasil Cuaca & Kegiatan", "Hasil Peta Lokasi Bandung"],
+            "Unggah screenshot dari folder 03_Hasil_GUI dengan nama: hasil_loading.png, hasil_cuaca.png, dan hasil_peta.png."
+        )
+    with t_kar:
+        galeri_gambar(
+            ["karakter1.png", "karakter2.png", "karakter3.png", "karakter4.png"],
+            ["Karakter 1 (Citra)", "Karakter 2 (Malik)", "Karakter 3 (Farrel)", "Karakter 4 (Najya)"],
+            "Unggah 4 gambar perwakilan karakter dari folder 04_Aset_Karakter dengan nama: karakter1.png s.d. karakter4.png."
+        )
