@@ -184,7 +184,7 @@ elif menu == "Perancangan Algoritma":
 
     st.subheader("Diagram Alir (Flowchart)")
     def tampilkan_flow(nama_dasar, keterangan, pesan_tunggu):
-        for ext in ["jpg", "jpeg", "png"]:
+        for ext in ["pdf"]:
             if os.path.exists(f"{nama_dasar}.{ext}"):
                 st.image(f"{nama_dasar}.{ext}", caption=keterangan, use_container_width=True)
                 return
@@ -196,11 +196,11 @@ elif menu == "Perancangan Algoritma":
         "3. Flowchart Gabungan (ML & GUI)"
     ])
     with tab_f1:
-        tampilkan_flow("flowchart_ml", "Diagram Alir Pipeline Machine Learning — Kelompok B07", "Menunggu unggahan file flowchart_ml.jpg di GitHub.")
+        tampilkan_flow("flowchart_ml", "Diagram Alir Pipeline Machine Learning — Kelompok B07", "Menunggu unggahan file flowchart_ml.pdf di GitHub.")
     with tab_f2:
-        tampilkan_flow("flowchart_gui", "Diagram Alir Antarmuka RainPlan Bandung — Kelompok B07", "Menunggu kiriman file flowchart_gui.jpg dari tim GUI.")
+        tampilkan_flow("flowchart_gui", "Diagram Alir Antarmuka RainPlan Bandung — Kelompok B07", "Menunggu kiriman file flowchart_gui.pdf dari tim GUI.")
     with tab_f3:
-        tampilkan_flow("flowchart_gabungan", "Diagram Alir Integrasi Sistem ML & GUI RainPlan Bandung — Kelompok B07", "Menunggu unggahan file flowchart_gabungan.jpg di GitHub.")
+        tampilkan_flow("flowchart_gabungan", "Diagram Alir Integrasi Sistem ML & GUI RainPlan Bandung — Kelompok B07", "Menunggu unggahan file flowchart_gabungan.pdf di GitHub.")
 
 elif menu == "Implementasi Python":
     section_header("03", "Implementasi Kode Python", "Kode sumber lengkap modul Machine Learning, Backend API, dan Antarmuka Aplikasi RainPlan Bandung.")
