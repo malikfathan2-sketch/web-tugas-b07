@@ -194,11 +194,14 @@ elif menu == "Perancangan Algoritma":
                 file_name=file_pdf,
                 mime="application/pdf"
             )
-            b64_pdf = base64.b64encode(pdf_bytes).decode("utf-8")
-            st.markdown(
-                f'<iframe src="data:application/pdf;base64,{b64_pdf}" width="100%" height="650" type="application/pdf"></iframe>',
-                unsafe_allow_html=True
-            )
+            try:
+                import fitz
+                doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+                for i, page in enumerate(doc):
+                    pix = page.get_pixmap(dpi=150)
+                    st.image(pix.tobytes("png"), caption=f"{keterangan} (Halaman {i+1})", use_container_width=True)
+            except Exception:
+                st.caption("Klik tombol di atas untuk membuka/mengunduh berkas PDF.")
         else:
             st.info(pesan_tunggu)
 
