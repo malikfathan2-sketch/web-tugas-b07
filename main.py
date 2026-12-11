@@ -125,7 +125,8 @@ with st.sidebar:
             "Visualisasi",
             "Machine Learning",
             "Validasi & Interpretasi",
-            "GUI"
+            "GUI",
+            "Arsip & Google Drive"
         ]
     )
     st.markdown("---")
@@ -366,3 +367,35 @@ elif menu == "GUI":
             ["Karakter 1 (Citra)", "Karakter 2 (Malik)", "Karakter 3 (Farrel)", "Karakter 4 (Najya)"],
             "Unggah 4 gambar perwakilan karakter dari folder 04_Aset_Karakter dengan nama: karakter1.png s.d. karakter4.png."
         )
+
+elif menu == "Arsip & Google Drive":
+    section_header("09", "Arsip Lengkap & Google Drive", "Repositori eksternal berisi seluruh aset mentah, sketsa, aset karakter, kode sumber, dan installer aplikasi desktop RainPlan Bandung.")
+    st.write(
+        "Untuk menjaga performa web dokumentasi tetap ringan dan cepat diakses, seluruh berkas berukuran besar "
+        "(termasuk installer desktop Windows RainPlan-Setup-1.0.0.exe, model terlatih .joblib, serta seluruh variasi "
+        "aset karakter) disimpan secara terstruktur di Google Drive Kelompok B07."
+    )
+
+    st.link_button("Buka Folder Lengkap Google Drive Kelompok B07", "https://drive.google.com/drive/folders/1Q-tUy2WkQi4Zi1Li5a0kgsxhcJfLcKIj", type="primary")
+    st.caption("Catatan: Ganti tautan di atas dengan link share Google Drive kelompok yang sudah diatur aksesnya ke 'Anyone with the link - Viewer'.")
+
+    st.subheader("Struktur Direktori Arsip Kelompok B07")
+    struktur_drive = pd.DataFrame({
+        "Folder": [
+            "01_Perencanaan",
+            "02_Mockup",
+            "03_Hasil_GUI",
+            "04_Aset_Karakter",
+            "05_Kode_Program",
+            "06_Penjelasan"
+        ],
+        "Isi Berkas": [
+            "Referensi sketsa karakter, referensi tampilan aplikasi, sketsa kasar menu utama, cuaca & kegiatan, serta peta lokasi",
+            "Desain antarmuka resolusi tinggi (Loading Screen, Cuaca & Kegiatan, PopUp Kegiatan, Peta Lokasi)",
+            "Screenshot aplikasi berjalan (Web & Desktop) serta file installer Windows RainPlan-Setup-1.0.0.exe",
+            "Sprite 4 karakter anggota kelompok dengan 4 variasi cuaca (Normal, Jas Hujan, Payung, Syal)",
+            "Kode lengkap Backend (app.py, train_model.py, .joblib), Electron (main.js), dan GUI (web_cuaca.py, index.html, script.js)",
+            "Buku panduan penggunaan aplikasi (Guide Book — dalam tahap penyusunan akhir)"
+        ]
+    })
+    st.dataframe(struktur_drive, use_container_width=True, hide_index=True)
