@@ -435,18 +435,19 @@ elif menu == "Arsip & Google Drive":
     st.dataframe(struktur_drive, use_container_width=True, hide_index=True)
 
 elif menu == "Tautan & Repositori":
-    section_header("09", "Tautan Aplikasi & Repositori Proyek", "Akses langsung aplikasi RainPlan Bandung, repositori kode sumber, dan arsip lengkap Google Drive Kelompok B07.")
+    section_header("09", "Unduhan Aplikasi & Repositori Proyek", "Akses rilis aplikasi desktop RainPlan Bandung (.EXE), versi web interaktif, dan repositori kode sumber Kelompok B07.")
     st.write(
-        "Halaman ini merangkum seluruh tautan utama proyek **RainPlan Bandung** agar dosen pengampu maupun penguji "
-        "dapat mengakses aplikasi, meninjau kode sumber, serta mengunduh aset lengkap secara langsung."
+        "Halaman ini menyediakan tautan unduhan langsung paket instalasi aplikasi desktop **RainPlan Bandung** "
+        "agar dapat diinstal dan digunakan secara publik oleh masyarakat maupun dosen pengampu."
     )
 
     c1, c2, c3 = st.columns(3)
     with c1:
         with st.container(border=True):
-            st.markdown("**1. Aplikasi Utama (RainPlan Bandung)**")
-            st.caption("Versi Web Interaktif yang dapat langsung dijalankan di browser tanpa instalasi.")
-            st.link_button("Buka RainPlan Bandung", "https://monitoring-hujan-bandung.de.deplexo.com/", type="primary", use_container_width=True)
+            st.markdown("**1. Rilis Aplikasi Desktop (.EXE)**")
+            st.caption("Paket instalasi Windows (RainPlan-Setup-1.0.0.exe · 97,3 MB) siap pasang dan pakai.")
+            st.link_button("Unduh RainPlan-Setup-1.0.0.exe", "https://drive.google.com/file/d/1ZlNSkdMEwNF-j9Gyku7EUTJX0IOVVByo/view?usp=sharing", type="primary", use_container_width=True)
+            st.link_button("Versi Web Interaktif (Browser)", "https://monitoring-hujan-bandung.de.deplexo.com/", use_container_width=True)
 
     with c2:
         with st.container(border=True):
@@ -458,15 +459,11 @@ elif menu == "Tautan & Repositori":
         with st.container(border=True):
             st.markdown("**3. GitHub Web Laporan (Malik)**")
             st.caption("Repositori dokumentasi ilmiah berbasis Streamlit dan dataset meteorologi B07.")
-            st.link_button("Buka GitHub Web Laporan", "https://github.com/malikfathan2-sketch/web-tugas-b07.git", use_container_width=True)
+            st.link_button("Buka GitHub Web Laporan", "https://github.com/malikfathan2-sketch/web-tugas-b07", use_container_width=True)
 
     st.markdown("---")
-    st.subheader("Arsip Lengkap & Installer Desktop (.EXE)")
-    st.write(
-        "Seluruh berkas mentah (sketsa perencanaan, aset 4 karakter cuaca, kode sumber lengkap, buku panduan, "
-        "serta installer aplikasi desktop Windows **RainPlan-Setup-1.0.0.exe**) tersimpan dalam folder Google Drive berikut:"
-    )
-    st.link_button("Buka Folder Google Drive Kelompok B07", "https://drive.google.com/drive/folders/1Q-tUy2WkQi4Zi1Li5a0kgsxhcJfLcKIj", use_container_width=True)
+    st.subheader("Arsip Lengkap Google Drive Kelompok B07")
+    st.link_button("Buka Folder Arsip Google Drive", "https://drive.google.com/drive/folders/1Q-tUy2WkQi4Zi1Li5a0kgsxhcJfLcKIj", use_container_width=True)
 
     struktur_drive = pd.DataFrame({
         "Folder Arsip": [
