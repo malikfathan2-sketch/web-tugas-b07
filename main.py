@@ -446,7 +446,7 @@ elif menu == "Tautan & Repositori":
         with st.container(border=True):
             st.markdown("**1. Aplikasi Utama (RainPlan Bandung)**")
             st.caption("Versi Web Interaktif yang dapat langsung dijalankan di browser tanpa instalasi.")
-            st.link_button("Buka Aplikasi RainPlan Bandung", "https://monitoring-hujan-bandung.de.deplexo.com/", type="primary", use_container_width=True)
+            st.link_button("Buka RainPlan Bandung", "https://monitoring-hujan-bandung.de.deplexo.com/", type="primary", use_container_width=True)
 
     with c2:
         with st.container(border=True):
