@@ -334,12 +334,13 @@ elif menu == "Validasi & Interpretasi":
     )
     
 elif menu == "GUI":
-    st.subheader("Arsitektur & Tahapan Pengembangan Aplikasi")
+        st.subheader("Arsitektur & Tahapan Pengembangan Aplikasi")
     st.markdown(
-        "- **Platform Deployment:** Tersedia dalam versi Web Interaktif (`https://deplexo.com`) serta aplikasi desktop Windows (`RainPlan-Setup-1.0.0.exe` berbasis Electron).\n"
-        "- **Backend & Model:** Menggunakan Flask/FastAPI (`app.py`) dengan model terlatih `rainfall_model_candidate.joblib` dan jadwal kalender `ramalan-kalender.json`.\n"
+        "- **Platform Deployment:** Tersedia dalam versi web interaktif (https://monitoring-hujan-bandung.de.deplexo.com) serta aplikasi desktop Windows (RainPlan-Setup-1.0.0.exe) berbasis Electron.\n"
+        "- **Backend & Model:** Menggunakan Flask pada (backend/app.py) untuk menyediakan layanan prediksi curah hujan, serta Python (HTTPServer) melalui (web_cuaca.py) sebagai server utama aplikasi. Sistem menggunakan model machine learning (rainfall_model_candidate.joblib) yang dikembangkan melalui (train_model.py) dan diperbarui secara terjadwal menggunakan GitHub Actions. Hasil prediksi terbaru disediakan melalui endpoint (/api/ml/forecast) untuk ditampilkan secara dinamis pada GUI.\n"
         "- **Sistem Karakter Adaptif Cuaca:** 4 karakter anggota kelompok dengan 4 kondisi pakaian otomatis (Normal, Jas Hujan, Payung, dan Syal) sesuai intensitas hujan Bandung."
     )
+
 
     import zipfile
     import io
