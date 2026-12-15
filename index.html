@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RainPlan Bandung | Proyek Akhir Alpro - Kelompok B07</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0b132b;
+      color: #e2e8f0;
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 100%);
+      padding: 32px;
+      border-radius: 14px;
+      border-left: 6px solid #38bdf8;
+      margin-bottom: 24px;
+    }
+    .badge {
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    h1 { color: #ffffff; font-size: 28px; margin: 8px 0; }
+    .subtitle { color: #cbd5e1; font-size: 15px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #131c31;
+      border: 1px solid #23304d;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { color: #38bdf8; font-size: 16px; margin-bottom: 8px; }
+    .card p, .card li { color: #cbd5e1; font-size: 14px; }
+    .card ul { padding-left: 18px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: #0284c7; color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-secondary:hover { background: #334155; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid #23304d;
+      padding: 10px;
+      text-align: left;
+    }
+    th { background: #1e293b; color: #38bdf8; }
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="badge">Program Studi Fisika · Algoritma dan Pemrograman · Kelompok B07</div>
+      <h1>RainPlan Bandung: Sistem Prediksi Curah Hujan & Perencanaan Aktivitas</h1>
+      <p class="subtitle">
+        Pemodelan Presipitasi Kota Bandung (-6.9175°S, 107.6191°E) Berbasis Ensemble Machine Learning & Antarmuka Interaktif.<br>
+        <strong>Dosen Pengampu:</strong> Nanang Dwi Ardi, S.Si., M.T.
+      </p>
+      <div class="btn-group">
+        <a href="https://streamlit.app" target="_blank" class="btn btn-primary">Buka Web Laporan & Analisis Lengkap (9 Bab)</a>
+        <a href="https://deplexo.com" target="_blank" class="btn btn-secondary">Buka Aplikasi RainPlan Bandung</a>
+        <a href="https://google.com" target="_blank" class="btn btn-secondary">Unduh Installer (.EXE) & Arsip Drive</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Identitas Kelompok B07</h3>
+        <ul>
+          <li>Citra Suci Rachmawati</li>
+          <li>Malik Fathan Annisyaf</li>
+          <li>Muhammad Farrel Alfarisi</li>
+          <li>Najya Belva Putri Bratania</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Metodologi & Dataset</h3>
+        <p>
+          Mengintegrasikan data observasi harian Bandung (2020–2026) dari <strong>Open-Meteo API</strong> dan <strong>NASA POWER</strong>,
+          diproses menggunakan <em>Random Forest</em> & <em>HistGradientBoosting</em> untuk memprediksi curah hujan 7 hari ke depan (t+1 s.d. t+7).
+        </p>
+      </div>
+      <div class="card">
+        <h3>Repositori Kode Sumber</h3>
+        <ul>
+          <li><a href="https://github.com" target="_blank" style="color:#7dd3fc;">GitHub Aplikasi GUI & Backend ML</a></li>
+          <li><a href="https://github.com" target="_blank" style="color:#7dd3fc;">GitHub Portal Dokumentasi B07</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Ringkasan Hasil Prediksi 7 Hari ke Depan (t+1 s.d. t+7)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Horizon</th>
+            <th>Tanggal Target</th>
+            <th>Prediksi RF (mm)</th>
+            <th>Prediksi HGB (mm)</th>
+            <th>Rata-rata (mm)</th>
+            <th>Kategori BMKG</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>t+1</td><td>2026-12-03</td><td>7.32</td><td>10.02</td><td>8.67</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+2</td><td>2026-12-04</td><td>6.84</td><td>8.61</td><td>7.72</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+3</td><td>2026-12-05</td><td>7.76</td><td>6.60</td><td>7.18</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+4</td><td>2026-12-06</td><td>7.50</td><td>9.37</td><td>8.44</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+5</td><td>2026-12-07</td><td>6.08</td><td>6.82</td><td>6.45</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+6</td><td>2026-12-08</td><td>6.32</td><td>9.15</td><td>7.73</td><td>Hujan Ringan</td></tr>
+          <tr><td>t+7</td><td>2026-12-09</td><td>6.97</td><td>7.45</td><td>7.21</td><td>Hujan Ringan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Proyek Akhir Algoritma dan Pemrograman · Program Studi Fisika · 2026
+    </footer>
+  </div>
+</body>
+</html>
